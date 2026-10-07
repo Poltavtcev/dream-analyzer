@@ -2,6 +2,7 @@ import { App, TFile, Notice } from "obsidian";
 import { DreamAnalyzerSettings } from "./types";
 import { clearMemoryCache, getDreamsSubfolder, getEntitiesSubfolder, saveEmbeddingsDatabase, saveDreamEmbeddingsDatabase, getFolderMarkdownFiles } from "./embeddings";
 import { t } from "./i18n";
+import { stripAiSection } from "./text";
 
 export class ConfirmResetModal {
 	private app: App;
@@ -96,13 +97,10 @@ export async function resetAllDreamData(
 				fmRecord["keywords"] = [];
 			});
 
-			let content = await app.vault.read(file);
-			if (content.includes("# AI аналіз")) {
-				content = content.replace(/# AI аналіз[\s\S]*/, "");
-				await app.vault.modify(file, content.trim());
-			} else if (content.includes("# AI Analysis")) {
-				content = content.replace(/# AI Analysis[\s\S]*/, "");
-				await app.vault.modify(file, content.trim());
+			const content = await app.vault.read(file);
+			const cleaned = stripAiSection(content);
+			if (cleaned !== content) {
+				await app.vault.modify(file, cleaned);
 			}
 			dreamsReset++;
 		} catch (e: unknown) {

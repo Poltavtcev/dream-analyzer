@@ -1,11 +1,12 @@
-import { App, PluginSettingTab, Setting, Notice, normalizePath } from "obsidian";
+import { App, PluginSettingTab, Setting, Notice, normalizePath, moment } from "obsidian";
 import DreamAnalyzerPlugin from "./main";
 import { updateEntityEmbeddings } from "./embeddings";
-import { exportTemplaterTemplate } from "./dreamCreator";
+import { exportTemplaterTemplate, ensureCustomTemplateFileExists } from "./dreamCreator";
 import { ConfirmResetModal, resetAllDreamData } from "./resetManager";
 import { getOpenAiApiKey } from "./api";
 import { FolderSuggest, FileSuggest } from "./suggest";
-import { t } from "./i18n";
+import { t, setLanguage } from "./i18n";
+import type { LanguageSetting } from "./types";
 
 export class DreamAnalyzerSettingTab extends PluginSettingTab {
 	plugin: DreamAnalyzerPlugin;
@@ -15,10 +16,6 @@ export class DreamAnalyzerSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	getSettingDefinitions(): unknown[] {
-		return [];
-	}
-
 	display(): void {
 		const { containerEl } = this;
 		containerEl.empty();
@@ -26,6 +23,26 @@ export class DreamAnalyzerSettingTab extends PluginSettingTab {
 		// Title
 		const titleSetting = new Setting(containerEl).setName(t("settingsTitle"));
 		titleSetting.settingEl.addClass("setting-item-heading");
+
+		// Language Selector Setting (Auto / uk / ru / en)
+		new Setting(containerEl)
+			.setName(t("languageName"))
+			.setDesc(t("languageDesc"))
+			.addDropdown(dropdown => {
+				dropdown
+					.addOption("auto", t("languageAuto"))
+					.addOption("uk", "Українська")
+					.addOption("ru", "Русский")
+					.addOption("en", "English")
+					.setValue(this.plugin.settings.language || "auto")
+					.onChange(async (val: string) => {
+						const lang = val as LanguageSetting;
+						this.plugin.settings.language = lang;
+						setLanguage(lang);
+						await this.plugin.saveSettings();
+						this.display(); // re-render settings tab in the newly chosen language
+					});
+			});
 
 		// 1. OpenAI API Key Setting (Stacked Layout)
 		const apiKeySetting = new Setting(containerEl)
@@ -118,6 +135,22 @@ export class DreamAnalyzerSettingTab extends PluginSettingTab {
 					void this.plugin.saveSettings();
 				}));
 
+		// Summary Max Sentences Setting (1-5 sentences, default 2)
+		new Setting(containerEl)
+			.setName(t("summaryMaxName"))
+			.setDesc(t("summaryMaxDesc"))
+			.addDropdown(dropdown => {
+				for (let i = 1; i <= 5; i++) {
+					dropdown.addOption(String(i), `${i}`);
+				}
+				const current = String(this.plugin.settings.summaryMaxSentences || 2);
+				dropdown.setValue(current);
+				dropdown.onChange(async (val: string) => {
+					this.plugin.settings.summaryMaxSentences = parseInt(val, 10) || 2;
+					await this.plugin.saveSettings();
+				});
+			});
+
 		// 3. Embedding Model Selection
 		new Setting(containerEl)
 			.setName(t("embeddingModelName"))
@@ -166,10 +199,15 @@ export class DreamAnalyzerSettingTab extends PluginSettingTab {
 				text
 					.setPlaceholder("Templates/Dream Template.md")
 					.setValue(this.plugin.settings.templateFilePath)
-					.onChange((value: string) => {
+					.onChange(async (value: string) => {
 						const cleanVal = normalizePath(value.trim() || "Templates/Dream Template.md");
 						this.plugin.settings.templateFilePath = cleanVal;
-						void this.plugin.saveSettings();
+						await this.plugin.saveSettings();
+						try {
+							await ensureCustomTemplateFileExists(this.app, this.plugin.settings);
+						} catch {
+							// Non-fatal if vault adapter is temporarily not ready
+						}
 					});
 
 				new FileSuggest(this.app, text.inputEl);
@@ -177,8 +215,76 @@ export class DreamAnalyzerSettingTab extends PluginSettingTab {
 			.addButton(btn => btn
 				.setButtonText(t("btnExportTemplate"))
 				.onClick(async () => {
-					await exportTemplaterTemplate(this.app, this.plugin.settings);
+					try {
+						await exportTemplaterTemplate(this.app, this.plugin.settings);
+					} catch (error: unknown) {
+						const msg = error instanceof Error ? error.message : String(error);
+						new Notice(t("errTemplateExport", { msg }));
+					}
 				}));
+
+		// Date Format Setting
+		const dateSetting = new Setting(containerEl)
+			.setName(t("dateFormatName"))
+			.setDesc(t("dateFormatDesc"));
+		
+		const standardFormats = [
+			{ label: "Default (YYYY/MM - MMMM/D.MM.YYYY dddd)", value: "YYYY/MM - MMMM/D.MM.YYYY dddd" },
+			{ label: "Standard ISO (YYYY-MM-DD)", value: "YYYY-MM-DD" },
+			{ label: "Nested ISO (YYYY/MM/YYYY-MM-DD)", value: "YYYY/MM/YYYY-MM-DD" },
+			{ label: t("dateFormatCustom"), value: "custom" }
+		];
+
+		const updateDatePreview = (formatStr: string) => {
+			const example = moment().format(formatStr || "YYYY-MM-DD");
+			const previewText = `${t("previewLabel")}: ${this.plugin.settings.dreamsFolder}/${example}.md`;
+			dateSetting.descEl.innerHTML = `
+				${t("dateFormatDesc")}<br><br>
+				<em>${previewText}</em><br>
+				<a href="https://momentjs.com/docs/#/displaying/format/" target="_blank">Moment.js Format Reference</a>
+			`;
+		};
+
+		let isCustom = !standardFormats.some(f => f.value === this.plugin.settings.dateFormat) || this.plugin.settings.dateFormat === "custom";
+		let currentDropdownValue = isCustom ? "custom" : this.plugin.settings.dateFormat;
+
+		const renderControls = () => {
+			dateSetting.clear();
+			
+			dateSetting.addDropdown(dropdown => {
+				for (const f of standardFormats) {
+					dropdown.addOption(f.value, f.label);
+				}
+				dropdown.setValue(currentDropdownValue);
+				dropdown.onChange((value: string) => {
+					if (value === "custom") {
+						isCustom = true;
+					} else {
+						isCustom = false;
+						this.plugin.settings.dateFormat = value;
+						void this.plugin.saveSettings();
+					}
+					currentDropdownValue = value;
+					renderControls();
+					updateDatePreview(this.plugin.settings.dateFormat);
+				});
+			});
+
+			if (isCustom) {
+				dateSetting.addText(text => {
+					text.setPlaceholder("YYYY-MM-DD")
+						.setValue(this.plugin.settings.dateFormat === "custom" ? "YYYY-MM-DD" : this.plugin.settings.dateFormat)
+						.onChange((value: string) => {
+							this.plugin.settings.dateFormat = value || "YYYY-MM-DD";
+							void this.plugin.saveSettings();
+							updateDatePreview(this.plugin.settings.dateFormat);
+						});
+				});
+			}
+		};
+
+		renderControls();
+		updateDatePreview(this.plugin.settings.dateFormat);
 
 		// 5. Section: Similarity Parameters
 		const simHeading = new Setting(containerEl).setName(t("sectionSimilarity"));

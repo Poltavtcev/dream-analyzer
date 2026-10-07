@@ -4,6 +4,7 @@ import {
 	DreamAnalysisResult,
 	EntityItem,
 	ENTITY_TYPES,
+	ENTITY_FOLDER_NAMES,
 	DreamFrontmatter
 } from "./types";
 import { getOpenAiApiKey, requestChatCompletion, getEmbedding } from "./api";
@@ -93,43 +94,19 @@ class ProgressNotice {
 	}
 }
 
-export function extractDreamTextOnly(fullFileContent: string): string {
-	// Strip YAML frontmatter if present
-	let body = fullFileContent;
-	if (body.startsWith("---")) {
-		const endIdx = body.indexOf("---", 3);
-		if (endIdx !== -1) {
-			body = body.slice(endIdx + 3);
-		}
-	}
-
-	// Cut off previous AI analysis section in Ukrainian or English
-	const aiSectionIdxUk = body.indexOf("# AI аналіз");
-	if (aiSectionIdxUk !== -1) {
-		body = body.slice(0, aiSectionIdxUk);
-	}
-	const aiSectionIdxEn = body.indexOf("# AI Analysis");
-	if (aiSectionIdxEn !== -1) {
-		body = body.slice(0, aiSectionIdxEn);
-	}
-
-	// Remove standard headers like "# Сон" or "# Dream"
-	body = body.replace(/^#\s*Сон\s*$/gm, "");
-	body = body.replace(/^#\s*Dream\s*$/gm, "");
-
-	// Clean up placeholder text if user forgot to remove it
-	body = body.replace(/>\s*Введіть сюди свій текст сну\.\.\./gi, "");
-	body = body.replace(/>\s*Enter your dream text here\.\.\./gi, "");
-
-	// Strip blockquote markers '>' so OpenAI receives clean prose
-	body = body.replace(/^>\s?/gm, "");
-
-	return body.trim();
-}
+// Import from shared modules for local use, and re-export to preserve the public API
+import { extractDreamTextOnly, replaceAiSection, limitSentences } from "./text";
+import { isDreamNote, buildSummaryInstruction, clampSummarySentences } from "./helpers";
+export { extractDreamTextOnly } from "./text";
 
 export async function analyzeDream(app: App, file: TFile, settings: DreamAnalyzerSettings): Promise<void> {
 	if (!file) {
 		new Notice(t("noDreamNoteOpen"));
+		return;
+	}
+
+	if (!isDreamNote(app.metadataCache.getFileCache(file))) {
+		new Notice(t("errNotADream"));
 		return;
 	}
 
@@ -161,6 +138,10 @@ export async function analyzeDream(app: App, file: TFile, settings: DreamAnalyze
 		const entityContext = similarEntities || "No existing similar entities found.";
 
 		progress.setStep(3, t("step3OpenAiReq", { model: settings.openaiModel }));
+
+		const summarySentenceLimit = clampSummarySentences(settings.summaryMaxSentences);
+		const summaryInstruction = buildSummaryInstruction(userDreamText, summarySentenceLimit);
+
 		const systemPrompt = `
 You analyze a personal dream journal for creating a structured Obsidian knowledge base.
 Here is a list of existing entities that might match this dream:
@@ -233,7 +214,7 @@ concepts: Broad abstract themes, plot events, or transformations.
 keywords: 5-15 search keywords in the dream's language.
 
 summary:
-A short summary of the dream in 2-5 sentences in the dream's language.
+${summaryInstruction}
 `;
 
 		const rawResult = await requestChatCompletion(
@@ -244,7 +225,7 @@ A short summary of the dream in 2-5 sentences in the dream's language.
 		);
 
 		const result: DreamAnalysisResult = {
-			summary: typeof rawResult.summary === "string" ? rawResult.summary : "",
+			summary: typeof rawResult.summary === "string" ? limitSentences(rawResult.summary, summarySentenceLimit) : "",
 			characters: normalizeEntityArray(rawResult.characters),
 			places: normalizeEntityArray(rawResult.places),
 			objects: normalizeEntityArray(rawResult.objects),
@@ -285,10 +266,9 @@ A short summary of the dream in 2-5 sentences in the dream's language.
 		});
 
 		// 2. У тілі нотатки сну залишаємо ТІЛЬКИ унікальну інформацію сну (Короткий опис та Зв'язки)
-		const lang = getLocale();
-		const aiSectionHeader = lang === "uk" ? "# AI аналіз" : "# AI Analysis";
-		const summarySectionHeader = lang === "uk" ? "## Короткий опис" : "## Summary";
-		const connectionsSectionHeader = lang === "uk" ? "## Можливі зв'язки з попередніми снами" : "## Possible Connections";
+		const aiSectionHeader = t("tplAiHeader");
+		const summarySectionHeader = t("tplSummaryHeader");
+		const connectionsSectionHeader = t("tplConnectionsHeader");
 
 		const aiText = `
 ${aiSectionHeader}
@@ -302,14 +282,7 @@ ${connectionsSectionHeader}
 ${connectionsMarkdown}
 `;
 
-		let updatedContent = await app.vault.read(file);
-		if (updatedContent.includes("# AI аналіз")) {
-			updatedContent = updatedContent.replace(/# AI аналіз[\s\S]*/, aiText.trim());
-		} else if (updatedContent.includes("# AI Analysis")) {
-			updatedContent = updatedContent.replace(/# AI Analysis[\s\S]*/, aiText.trim());
-		} else {
-			updatedContent += `\n\n${aiText.trim()}`;
-		}
+		const updatedContent = replaceAiSection(await app.vault.read(file), aiText);
 		await app.vault.modify(file, updatedContent);
 
 		// 3. Зберігаємо/оновлюємо вектор даного сну у dream_embeddings.json
@@ -392,39 +365,30 @@ async function createOrUpdateEntities(
 	const baseEntitiesFolder = getEntitiesSubfolder(app, settings);
 	const lang = getLocale();
 
-	const enFolderNames: Record<string, string> = {
-		"Персонажі": "Characters",
-		"Місця": "Places",
-		"Предмети": "Objects",
-		"Емоції": "Emotions",
-		"Символи": "Symbols",
-		"Концепти": "Concepts"
-	};
-
 	for (const typeInfo of ENTITY_TYPES) {
 		const items = result[typeInfo.field];
 		if (!items || items.length === 0) continue;
 
-		let folderSubName = typeInfo.folder;
-		if (lang === "en") {
-			const altName = enFolderNames[typeInfo.folder] || typeInfo.folder;
-			if (app.vault.getAbstractFileByPath(`${baseEntitiesFolder}/${typeInfo.folder}`)) {
-				folderSubName = typeInfo.folder;
-			} else {
-				folderSubName = altName;
-			}
-		}
+		// Re-use an existing localized folder in any language; otherwise create one in the active language
+		const preferredName = ENTITY_FOLDER_NAMES[lang][typeInfo.field];
+		const candidateNames = [
+			ENTITY_FOLDER_NAMES.uk[typeInfo.field],
+			ENTITY_FOLDER_NAMES.ru[typeInfo.field],
+			ENTITY_FOLDER_NAMES.en[typeInfo.field]
+		];
+		const existingName = candidateNames.find(n => Boolean(app.vault.getAbstractFileByPath(`${baseEntitiesFolder}/${n}`)));
+		const folderSubName = existingName || preferredName;
 
 		const targetFolder = `${baseEntitiesFolder}/${folderSubName}`;
 		await ensureFolder(app, targetFolder);
 
-		const descHeader = lang === "uk" ? "## Опис та сюжетний контекст" : "## Description & Story Context";
-		const relHeader = lang === "uk" ? "## Пов'язані сни" : "## Related Dreams";
-		const emptyDesc = lang === "uk" ? "Опис буде додано після нових снів." : "Description will be updated after new dreams.";
-		const dateCol = lang === "uk" ? "Дата" : "Date";
-		const typeCol = lang === "uk" ? "Тип" : "Type";
-		const lucidOpt = lang === "uk" ? "ОС" : "Lucid";
-		const regOpt = lang === "uk" ? "Ззвичайний" : "Regular";
+		const descHeader = t("entDescHeader");
+		const relHeader = t("entRelHeader");
+		const emptyDesc = t("entEmptyDesc");
+		const dateCol = t("dvDate");
+		const typeCol = t("dvType");
+		const lucidOpt = t("dvLucidType");
+		const regOpt = t("dvNormalType");
 
 		for (const item of items) {
 			if (isStopEntity(item.name)) continue;

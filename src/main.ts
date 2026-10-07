@@ -2,23 +2,27 @@ import { Plugin, Notice, TFile } from "obsidian";
 import { DreamAnalyzerSettings, DEFAULT_SETTINGS } from "./types";
 import { DreamAnalyzerSettingTab } from "./settings";
 import { analyzeDream } from "./analyzer";
-import { createTodayDreamNote, createDreamNoteForDate, DatePickerModal } from "./dreamCreator";
+import { createTodayDreamNote, createDreamNoteForDate, DatePickerModal, ensureCustomTemplateFileExists } from "./dreamCreator";
 import { updateEntityEmbeddings, clearMemoryCache, getDreamsSubfolder } from "./embeddings";
 import { ConfirmResetModal, resetAllDreamData } from "./resetManager";
 import { getOpenAiApiKey } from "./api";
-import { t } from "./i18n";
+import { t, setLanguage } from "./i18n";
 
 export default class DreamAnalyzerPlugin extends Plugin {
-	settings: DreamAnalyzerSettings;
+	settings: DreamAnalyzerSettings = DEFAULT_SETTINGS;
 
 	async onload() {
 		await this.loadSettings();
+		setLanguage(this.settings.language);
 
 		this.app.workspace.onLayoutReady(() => {
 			const appWithPlugins = this.app as unknown as { plugins?: { enabledPlugins?: Set<string> } };
 			if (appWithPlugins.plugins?.enabledPlugins && !appWithPlugins.plugins.enabledPlugins.has("dataview")) {
 				new Notice(t("dataviewNotice"), 8000);
 			}
+
+			// Issue #4: auto-create the custom template file if it does not exist yet
+			void ensureCustomTemplateFileExists(this.app, this.settings);
 		});
 
 		// Ribbon icon for quick dream analysis
@@ -67,7 +71,7 @@ export default class DreamAnalyzerPlugin extends Plugin {
 		// Command 3: Create dream note for custom selected date
 		this.addCommand({
 			id: "create-custom-date-dream-note",
-			name: t("cmdCreateDreamDate"),
+			name: t("cmdCreateCustomDateDream"),
 			callback: () => {
 				new DatePickerModal(this.app, (selectedDate: string) => {
 					void createDreamNoteForDate(this.app, this.settings, selectedDate);
@@ -83,12 +87,12 @@ export default class DreamAnalyzerPlugin extends Plugin {
 				void (async () => {
 					try {
 						const apiKey = await getOpenAiApiKey(this.app, this.settings);
-						new Notice("Розпочато пакетне оновлення ембедінгів...");
+						new Notice(t("rebuildStarted"));
 						const count = await updateEntityEmbeddings(this.app, apiKey, this.settings, true);
-						new Notice(`Оновлено ембедінгів для ${count} сутностей!`);
+						new Notice(t("rebuildSuccess", { count }));
 					} catch (error: unknown) {
 						const msg = error instanceof Error ? error.message : String(error);
-						new Notice("Помилка оновлення ембедінгів: " + msg);
+						new Notice(t("rebuildError", { msg }));
 					}
 				})();
 			}
@@ -97,7 +101,7 @@ export default class DreamAnalyzerPlugin extends Plugin {
 		// Command 5: Clear all entities and analysis data
 		this.addCommand({
 			id: "reset-all-dream-data",
-			name: t("cmdResetData"),
+			name: t("cmdResetAllData"),
 			callback: () => {
 				new ConfirmResetModal(this.app, () => {
 					void resetAllDreamData(this.app, this.settings);

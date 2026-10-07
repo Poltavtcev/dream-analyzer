@@ -142,6 +142,26 @@ Search for **Dream Analyzer** in Obsidian's Community Plugins directory and clic
 
 ---
 
+## 🔒 Network Use & Privacy
+
+This plugin communicates with the **OpenAI API** (`api.openai.com`) when you analyze dreams or generate embeddings:
+
+| What is sent | Destination | When |
+|---|---|---|
+| Dream narrative text (YAML frontmatter and prior AI sections are stripped first) | `https://api.openai.com/v1/chat/completions` | Each time you run "Analyze Dream" |
+| Existing similar entities context (names and descriptions) | `https://api.openai.com/v1/chat/completions` | During dream analysis |
+| Dream text for vector embeddings (stripped of frontmatter and prior AI sections) | `https://api.openai.com/v1/embeddings` | During dream analysis, plus background indexing of unindexed dream notes |
+| Entity name and synthetic description | `https://api.openai.com/v1/embeddings` | When rebuilding entity embeddings |
+
+**Important privacy guarantees:**
+
+- **No network requests occur without your OpenAI API key.**
+- **Your vault remains private.** Only the dream narrative text is sent — YAML frontmatter, personal tags, creation dates, and previously generated `# AI ...` sections are stripped before transmission.
+- **Bulk indexing is sanitized.** When analyzing a dream, the plugin generates vectors for any unindexed dream notes in your dreams folder to enable similarity search; each note passes through `extractDreamTextOnly()` so raw file metadata is never sent.
+- **No telemetry, analytics, or third-party tracking.** The plugin connects exclusively to the OpenAI API endpoints listed above.
+
+---
+
 ## 📄 License
 
 This project is licensed under the MIT License.

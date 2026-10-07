@@ -53,12 +53,17 @@ export interface DreamConnectionResult {
 	};
 }
 
+export type LanguageSetting = "auto" | "uk" | "ru" | "en";
+
 export interface DreamAnalyzerSettings {
 	openaiApiKey: string;
 	openaiModel: string;
 	embeddingModel: string;
+	language: LanguageSetting;
 	dreamsFolder: string;
 	templateFilePath: string;
+	dateFormat: string;
+	summaryMaxSentences: number;
 	similarityThreshold: number; // Deprecated, kept for backward compatibility/migration
 	narrativeThreshold: number;
 	dreamSignMaxFrequency: number;
@@ -71,8 +76,11 @@ export const DEFAULT_SETTINGS: DreamAnalyzerSettings = {
 	openaiApiKey: "",
 	openaiModel: "gpt-5-mini",
 	embeddingModel: "text-embedding-3-small",
+	language: "auto",
 	dreamsFolder: "Dreams",
 	templateFilePath: "Templates/Dream Template.md",
+	dateFormat: "YYYY/MM - MMMM/D.MM.YYYY dddd",
+	summaryMaxSentences: 2,
 	similarityThreshold: 0.35,
 	narrativeThreshold: 0.80,
 	dreamSignMaxFrequency: 4,
@@ -89,6 +97,13 @@ export const ENTITY_TYPES: { field: EntityCategory; folder: string; entity_type:
 	{ field: "symbols", folder: "Символи", entity_type: "symbol" },
 	{ field: "concepts", folder: "Концепти", entity_type: "concept" }
 ];
+
+/** Localized names of the entity category folders (ENTITY_TYPES[].folder is the legacy Ukrainian name). */
+export const ENTITY_FOLDER_NAMES: Record<"uk" | "ru" | "en", Record<EntityCategory, string>> = {
+	uk: { characters: "Персонажі", places: "Місця", objects: "Предмети", emotions: "Емоції", symbols: "Символи", concepts: "Концепти" },
+	ru: { characters: "Персонажи", places: "Места", objects: "Предметы", emotions: "Эмоции", symbols: "Символы", concepts: "Концепты" },
+	en: { characters: "Characters", places: "Places", objects: "Objects", emotions: "Emotions", symbols: "Symbols", concepts: "Concepts" }
+};
 
 export interface DreamFrontmatter {
 	type?: string;

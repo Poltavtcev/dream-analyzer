@@ -29,6 +29,482 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
+// src/i18n.ts
+function setLanguage(language) {
+  languageOverride = language === "uk" || language === "ru" || language === "en" ? language : "auto";
+}
+function localeFromTag(tag) {
+  const lang = tag.toLowerCase();
+  if (lang.startsWith("uk") || lang.startsWith("ua")) return "uk";
+  if (lang.startsWith("ru")) return "ru";
+  return null;
+}
+function getLocale() {
+  if (languageOverride !== "auto") {
+    return languageOverride;
+  }
+  try {
+    const win = window;
+    const getLangFn = win.getLanguage;
+    const obsLang = typeof getLangFn === "function" ? String(getLangFn()) : "";
+    if (obsLang) {
+      return localeFromTag(obsLang) ?? "en";
+    }
+    const fromMoment = localeFromTag(import_obsidian.moment.locale() || "");
+    if (fromMoment) return fromMoment;
+    if (typeof navigator !== "undefined" && navigator.language) {
+      const fromNav = localeFromTag(navigator.language);
+      if (fromNav) return fromNav;
+    }
+  } catch {
+  }
+  return "en";
+}
+function t(key, vars) {
+  const lang = getLocale();
+  const dict = strings[lang] || strings["en"];
+  let str = dict[key] || strings["en"][key] || key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      str = str.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
+    }
+  }
+  return str;
+}
+var import_obsidian, languageOverride, strings;
+var init_i18n = __esm({
+  "src/i18n.ts"() {
+    "use strict";
+    import_obsidian = require("obsidian");
+    languageOverride = "auto";
+    strings = {
+      uk: {
+        // Dashboard
+        dashboardFileName: "\u0414\u0430\u0448\u0431\u043E\u0440\u0434 \u0441\u043D\u0456\u0432.md",
+        dashboardTitle: "# \u0414\u0430\u0448\u0431\u043E\u0440\u0434 \u0441\u043D\u043E\u0432\u0438\u0434\u0456\u043D\u044C \u0442\u0430 \u0430\u043D\u0430\u043B\u0456\u0442\u0438\u043A\u0438",
+        dashboardCallout: "> [!INFO] \u0410\u043D\u0430\u043B\u0456\u0442\u0438\u043A\u0430 \u0442\u0430 \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430\n> \u0426\u0435\u0439 \u0434\u0430\u0448\u0431\u043E\u0440\u0434 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u043D\u043E \u0441\u0442\u0432\u043E\u0440\u0435\u043D\u043E \u043F\u043B\u0430\u0433\u0456\u043D\u043E\u043C **Dream Analyzer**. \u0412\u0456\u043D \u043C\u0456\u0441\u0442\u0438\u0442\u044C \u043A\u043B\u044E\u0447\u043E\u0432\u0456 Dataview-\u0437\u0430\u043F\u0438\u0442\u0438 \u0434\u043B\u044F \u0432\u0456\u0434\u0441\u0442\u0435\u0436\u0435\u043D\u043D\u044F \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0438 \u0441\u043D\u0456\u0432, \u043C\u0430\u0440\u043A\u0435\u0440\u0456\u0432 \u0443\u0441\u0432\u0456\u0434\u043E\u043C\u043B\u0435\u043D\u043E\u0441\u0442\u0456 (Dream Signs), \u0435\u043C\u043E\u0446\u0456\u0439\u043D\u043E\u0433\u043E \u0444\u043E\u043D\u0443 \u0442\u0430 \u0456\u0434\u0435\u0439 \u0434\u043B\u044F \u0442\u0432\u043E\u0440\u0447\u043E\u0441\u0442\u0456.",
+        dashboardSectionStats: "## \u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0449\u043E\u0434\u0435\u043D\u043D\u0438\u043A\u0430 \u0442\u0430 \u0443\u0441\u0432\u0456\u0434\u043E\u043C\u043B\u0435\u043D\u043E\u0441\u0442\u0456 (\u041E\u0421)",
+        dashboardSectionSigns: "## \u041C\u0430\u0440\u043A\u0435\u0440\u0438 \u0441\u043D\u0456\u0432 \u0434\u043B\u044F \u0443\u0441\u0432\u0456\u0434\u043E\u043C\u043B\u0435\u043D\u043D\u044F (Dream Signs)\n*\u041D\u0430\u0439\u0447\u0430\u0441\u0442\u0456\u0448\u0456 \u0441\u0438\u043C\u0432\u043E\u043B\u0438, \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456 \u0442\u0430 \u043C\u0456\u0441\u0446\u044F \u2014 \u0432\u0430\u0448\u0456 \u0442\u0440\u0438\u0433\u0435\u0440\u0438 \u0434\u043B\u044F \u043F\u0435\u0440\u0435\u0432\u0456\u0440\u043A\u0438 \u0440\u0435\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u0456 \u0443 \u0441\u043D\u0456.*",
+        dashboardSectionEmotions: "## \u0415\u043C\u043E\u0446\u0456\u0439\u043D\u0438\u0439 \u0444\u043E\u043D \u0442\u0430 \u043F\u0441\u0438\u0445\u043E\u043B\u043E\u0433\u0456\u0447\u043D\u0456 \u0441\u0442\u0430\u043D\u0438\n*\u0415\u043C\u043E\u0446\u0456\u0457 \u0442\u0430 \u0432\u043D\u0443\u0442\u0440\u0456\u0448\u043D\u0456 \u0441\u0442\u0430\u043D\u0438, \u044F\u043A\u0456 \u043D\u0430\u0439\u0447\u0430\u0441\u0442\u0456\u0448\u0435 \u0432\u0438\u043D\u0438\u043A\u0430\u044E\u0442\u044C \u0443 \u0441\u043D\u043E\u0432\u0438\u0434\u0456\u043D\u043D\u044F\u0445.*",
+        dashboardSectionCreative: "## \u0421\u0432\u0456\u0442 \u0441\u043D\u0456\u0432: \u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438 & \u0406\u0434\u0435\u0457 \u0434\u043B\u044F \u0442\u0432\u043E\u0440\u0447\u043E\u0441\u0442\u0456 \u0442\u0430 \u043A\u043D\u0438\u0433\n*\u0410\u0431\u0441\u0442\u0440\u0430\u043A\u0442\u043D\u0456 \u0456\u0434\u0435\u0457, \u0443\u043D\u0456\u043A\u0430\u043B\u044C\u043D\u0456 \u043B\u043E\u043A\u0430\u0446\u0456\u0457 \u0442\u0430 \u044F\u0441\u043A\u0440\u0430\u0432\u0456 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456 \u0437 \u043E\u043F\u0438\u0441\u043E\u043C.*",
+        dashboardSectionLucid: "## \u0423\u0441\u0432\u0456\u0434\u043E\u043C\u043B\u0435\u043D\u0456 \u0441\u043D\u043E\u0432\u0438\u0434\u0456\u043D\u043D\u044F (\u041E\u0421)\n*\u0416\u0443\u0440\u043D\u0430\u043B \u0432\u0430\u0448\u0438\u0445 \u0443\u0441\u043F\u0456\u0448\u043D\u0438\u0445 \u0443\u0441\u0432\u0456\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0445 \u0441\u043D\u0456\u0432.*",
+        dashboardSectionRecent: "## \u041E\u0441\u0442\u0430\u043D\u043D\u0456 \u0437\u0430\u043F\u0438\u0441\u0438 \u0449\u043E\u0434\u0435\u043D\u043D\u0438\u043A\u0430",
+        // Dataview notice
+        dataviewNotice: "\u0414\u043B\u044F \u0432\u0456\u0434\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u043D\u044F \u0456\u043D\u0442\u0435\u0440\u0430\u043A\u0442\u0438\u0432\u043D\u0438\u0445 \u0442\u0430\u0431\u043B\u0438\u0446\u044C \u0443 \u0414\u0430\u0448\u0431\u043E\u0440\u0434\u0456 \u0442\u0430 \u0406\u043D\u0434\u0435\u043A\u0441\u0430\u0445 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u043E\u0432\u0430\u043D\u043E \u0432\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0438 \u043F\u043B\u0430\u0433\u0456\u043D Dataview.",
+        // Ribbon & Commands
+        ribbonAnalyze: "\u0410\u043D\u0430\u043B\u0456\u0437\u0443\u0432\u0430\u0442\u0438 \u0441\u043E\u043D (Dream Analyzer)",
+        ribbonCreateDream: "\u0421\u0442\u0432\u043E\u0440\u0438\u0442\u0438 \u0441\u043E\u043D \u043D\u0430 \u0441\u044C\u043E\u0433\u043E\u0434\u043D\u0456",
+        cmdAnalyze: "\u0410\u043D\u0430\u043B\u0456\u0437\u0443\u0432\u0430\u0442\u0438 \u0430\u043A\u0442\u0438\u0432\u043D\u0438\u0439 \u0441\u043E\u043D",
+        cmdCreateDream: "\u0421\u0442\u0432\u043E\u0440\u0438\u0442\u0438 \u0441\u043E\u043D \u043D\u0430 \u0441\u044C\u043E\u0433\u043E\u0434\u043D\u0456",
+        cmdCreateCustomDateDream: "\u0421\u0442\u0432\u043E\u0440\u0438\u0442\u0438 \u0441\u043E\u043D \u0437\u0430 \u043E\u0431\u0440\u0430\u043D\u0443 \u0434\u0430\u0442\u0443...",
+        cmdRebuildEmbeddings: "\u041E\u043D\u043E\u0432\u0438\u0442\u0438 \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0438 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439",
+        cmdResetAllData: "\u0421\u043A\u0438\u043D\u0443\u0442\u0438 \u0432\u0441\u0456 \u043F\u0440\u043E\u0430\u043D\u0430\u043B\u0456\u0437\u043E\u0432\u0430\u043D\u0456 \u0434\u0430\u043D\u0456 \u0442\u0430 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0456...",
+        contextMenuAnalyze: "\u0410\u043D\u0430\u043B\u0456\u0437\u0443\u0432\u0430\u0442\u0438 \u0441\u043E\u043D",
+        // Date Modal
+        dateModalTitle: "\u041E\u0431\u0435\u0440\u0456\u0442\u044C \u0434\u0430\u0442\u0443 \u0441\u043D\u0443",
+        dateModalLabel: "\u0414\u0430\u0442\u0430 \u0441\u043D\u0443",
+        dateModalButton: "\u0421\u0442\u0432\u043E\u0440\u0438\u0442\u0438 / \u0412\u0456\u0434\u043A\u0440\u0438\u0442\u0438 \u0441\u043E\u043D",
+        // Reset Modal & Settings
+        resetModalTitle: "\u041E\u0447\u0438\u0449\u0435\u043D\u043D\u044F \u0432\u0441\u0456\u0445 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u0438\u0445 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439 \u0442\u0430 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u043E\u0457 \u0431\u0430\u0437\u0438",
+        resetModalDesc: "\u0426\u0435 \u0432\u0438\u0434\u0430\u043B\u0438\u0442\u044C \u0443\u0441\u0456 \u043D\u043E\u0442\u0430\u0442\u043A\u0438 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439, \u043E\u0431\u043D\u0443\u043B\u0438\u0442\u044C \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0456 \u0431\u0430\u0437\u0438 (embeddings.json) \u0442\u0430 \u0441\u043A\u0438\u043D\u0435 \u043F\u0440\u043E\u0430\u043D\u0430\u043B\u0456\u0437\u043E\u0432\u0430\u043D\u0438\u0439 AI-\u0432\u043C\u0456\u0441\u0442 \u0443\u0441\u0456\u0445 \u0441\u043D\u0456\u0432 \u0434\u043E \u043F\u043E\u0447\u0430\u0442\u043A\u043E\u0432\u043E\u0433\u043E \u0441\u0442\u0430\u043D\u0443. \u0422\u0435\u043A\u0441\u0442\u0438 \u0441\u0430\u043C\u0438\u0445 \u0441\u043D\u0456\u0432 \u0437\u0430\u043B\u0438\u0448\u0430\u0442\u044C\u0441\u044F \u043D\u0435\u0434\u043E\u0442\u043E\u0440\u043A\u0430\u043D\u0438\u043C\u0438.",
+        resetModalConfirmButton: "\u0421\u043A\u0438\u043D\u0443\u0442\u0438 \u0432\u0441\u0435",
+        resetModalCancelButton: "\u0421\u043A\u0430\u0441\u0443\u0432\u0430\u0442\u0438",
+        resetSuccess: "\u0421\u043A\u0438\u043D\u0443\u0442\u043E \u0441\u043D\u0456\u0432: {dreams}, \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E \u0444\u0430\u0439\u043B\u0456\u0432 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439: {entities}.",
+        // Notices & Alerts
+        openDreamNoteFirst: "\u0411\u0443\u0434\u044C \u043B\u0430\u0441\u043A\u0430, \u0432\u0456\u0434\u043A\u0440\u0438\u0439\u0442\u0435 \u043D\u043E\u0442\u0430\u0442\u043A\u0443 \u0441\u043D\u0443",
+        dreamAlreadyExists: "\u041D\u043E\u0442\u0430\u0442\u043A\u0430 \u0441\u043D\u0443 \u043D\u0430 \u0446\u044E \u0434\u0430\u0442\u0443 \u0432\u0436\u0435 \u0456\u0441\u043D\u0443\u0454",
+        dreamCreated: "\u0421\u0442\u0432\u043E\u0440\u0435\u043D\u043E \u043D\u043E\u0442\u0430\u0442\u043A\u0443 \u0441\u043D\u0443",
+        templateExportSuccess: "\u0428\u0430\u0431\u043B\u043E\u043D \u0434\u043B\u044F Templater \u0443\u0441\u043F\u0456\u0448\u043D\u043E \u0435\u043A\u0441\u043F\u043E\u0440\u0442\u043E\u0432\u0430\u043D\u043E \u0432 {path}",
+        noDreamNoteOpen: "\u041D\u0435\u043C\u0430\u0454 \u0432\u0456\u0434\u043A\u0440\u0438\u0442\u043E\u0457 \u043D\u043E\u0442\u0430\u0442\u043A\u0438 \u0441\u043D\u0443",
+        errNotADream: "\u0426\u0435\u0439 \u0444\u0430\u0439\u043B \u043D\u0435 \u0441\u0445\u043E\u0436\u0438\u0439 \u043D\u0430 \u0441\u043E\u043D. \u0411\u0443\u0434\u044C \u043B\u0430\u0441\u043A\u0430, \u043F\u0435\u0440\u0435\u043A\u043E\u043D\u0430\u0439\u0442\u0435\u0441\u044F, \u0449\u043E \u0432\u0456\u043D \u043C\u0430\u0454 \u0432\u043B\u0430\u0441\u0442\u0438\u0432\u0456\u0441\u0442\u044C 'type: dream' \u0430\u0431\u043E \u0442\u0435\u0433 #dream.",
+        dreamTextTooShort: "\u0422\u0435\u043A\u0441\u0442 \u0441\u043D\u0443 \u0437\u0430\u043D\u0430\u0434\u0442\u043E \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0439 \u0430\u0431\u043E \u0432\u0456\u0434\u0441\u0443\u0442\u043D\u0456\u0439! \u0417\u0430\u043F\u043E\u0432\u043D\u0456\u0442\u044C \u043E\u043F\u0438\u0441 \u0441\u043D\u0443 \u0443 \u043D\u043E\u0442\u0430\u0442\u0446\u0456.",
+        rebuildStarted: "\u0420\u043E\u0437\u043F\u043E\u0447\u0430\u0442\u043E \u043F\u0430\u043A\u0435\u0442\u043D\u0435 \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0456\u0432...",
+        rebuildSuccess: "\u041E\u043D\u043E\u0432\u043B\u0435\u043D\u043E \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0438 \u0434\u043B\u044F {count} \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439!",
+        rebuildError: "\u041F\u043E\u043C\u0438\u043B\u043A\u0430 \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0456\u0432: {msg}",
+        dreamAnalyzedSuccess: "\u0421\u043E\u043D \u0443\u0441\u043F\u0456\u0448\u043D\u043E \u043F\u0440\u043E\u0430\u043D\u0430\u043B\u0456\u0437\u043E\u0432\u0430\u043D\u043E \u0437\u0430 {sec}\u0441!",
+        connDreamSigns: "\u0421\u043F\u0456\u043B\u044C\u043D\u0456 Dream Signs",
+        connEmotions: "\u0415\u043C\u043E\u0446\u0456\u0439\u043D\u0438\u0439 \u0440\u0435\u0437\u043E\u043D\u0430\u043D\u0441",
+        connNarrative: "\u0421\u044E\u0436\u0435\u0442\u043D\u0430 \u0441\u0445\u043E\u0436\u0456\u0441\u0442\u044C",
+        // Progress Steps
+        step1VectorGen: "\u0413\u0435\u043D\u0435\u0440\u0430\u0446\u0456\u044F \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0438\u0445 \u0434\u0430\u043D\u0438\u0445 \u0441\u043D\u0443...",
+        step2SearchEntities: "\u041F\u043E\u0448\u0443\u043A \u0441\u0445\u043E\u0436\u0438\u0445 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439...",
+        step3OpenAiReq: "\u0417\u0430\u043F\u0438\u0442 \u0434\u043E OpenAI ({model})...",
+        step4CreateEntities: "\u0421\u0442\u0432\u043E\u0440\u0435\u043D\u043D\u044F \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439 \u0442\u0430 \u0440\u043E\u0437\u0440\u0430\u0445\u0443\u043D\u043E\u043A \u0437\u0432'\u044F\u0437\u043A\u0456\u0432...",
+        step5BatchUpdate: "\u041F\u0430\u043A\u0435\u0442\u043D\u0435 \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0438\u0445 \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0456\u0432...",
+        // Settings Tab
+        settingsTitle: "\u041D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F \u0430\u043D\u0430\u043B\u0456\u0437\u0430\u0442\u043E\u0440\u0430 \u0441\u043D\u0456\u0432 (Dream Analyzer)",
+        sectionOpenAi: "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u0438 OpenAI API",
+        apiKeyName: "OpenAI API Key",
+        apiKeyDesc: "\u0412\u0432\u0435\u0434\u0456\u0442\u044C \u0441\u0432\u0456\u0439 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0438\u0439 API \u043A\u043B\u044E\u0447 OpenAI (\u0430\u0431\u043E \u0437\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044C \u0439\u043E\u0433\u043E \u0432 Obsidian SecretStorage). \u041A\u043B\u044E\u0447 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454\u0442\u044C\u0441\u044F \u043D\u0430\u0434\u0456\u0439\u043D\u043E.",
+        selectSecretStorageKey: "-- \u041E\u0431\u0440\u0430\u0442\u0438 \u043A\u043B\u044E\u0447 \u0456\u0437 SecretStorage --",
+        apiKeyPlaceholder: "sk-... \u0430\u0431\u043E \u0456\u043C'\u044F \u0441\u0435\u043A\u0440\u0435\u0442\u0443 \u0437 SecretStorage",
+        modelName: "\u041C\u043E\u0434\u0435\u043B\u044C \u0430\u043D\u0430\u043B\u0456\u0437\u0443 \u0441\u043D\u0456\u0432",
+        modelDesc: "\u041C\u043E\u0434\u0435\u043B\u044C OpenAI GPT \u0434\u043B\u044F \u0430\u043D\u0430\u043B\u0456\u0437\u0443 \u0442\u0435\u043A\u0441\u0443 \u0441\u043D\u0456\u0432 \u0442\u0430 \u0432\u0438\u043B\u0443\u0447\u0435\u043D\u043D\u044F \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439.",
+        embeddingModelName: "\u041C\u043E\u0434\u0435\u043B\u044C \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0438\u0445 \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0456\u0432",
+        embeddingModelDesc: "\u041C\u043E\u0434\u0435\u043B\u044C \u0434\u043B\u044F \u0440\u043E\u0437\u0440\u0430\u0445\u0443\u043D\u043A\u0443 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u043E\u0457 \u0441\u0445\u043E\u0436\u043E\u0441\u0442\u0456 \u043C\u0456\u0436 \u0441\u043D\u0430\u043C\u0438 \u0442\u0430 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u044F\u043C\u0438.",
+        sectionFolders: "\u041F\u0430\u043F\u043A\u0438 \u0442\u0430 \u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u0438",
+        dreamsFolderName: "\u041F\u0430\u043F\u043A\u0430 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u043D\u043D\u044F \u0441\u043D\u0456\u0432 \u0442\u0430 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439",
+        dreamsFolderDesc: "\u0411\u0430\u0437\u043E\u0432\u0430 \u043F\u0430\u043F\u043A\u0430 \u0443 \u0432\u0430\u0443\u043B\u044C\u0442\u0456 \u0434\u043B\u044F \u0441\u043D\u0456\u0432, \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439 \u0442\u0430 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0438\u0445 \u0431\u0430\u0437.",
+        templatePathName: "\u0428\u043B\u044F\u0445 \u0434\u043E \u0448\u0430\u0431\u043B\u043E\u043D\u0443 Templater",
+        templatePathDesc: "\u0428\u043B\u044F\u0445 \u0434\u043E \u0448\u0430\u0431\u043B\u043E\u043D\u0443, \u0441\u0443\u043C\u0456\u0441\u043D\u043E\u0433\u043E \u0437 Templater / Calendar. \u042F\u043A\u0449\u043E \u0444\u0430\u0439\u043B\u0443 \u043D\u0435\u043C\u0430\u0454, \u0439\u043E\u0433\u043E \u0431\u0443\u0434\u0435 \u0441\u0442\u0432\u043E\u0440\u0435\u043D\u043E \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u043D\u043E \u0437\u0456 \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u0438\u043C \u0448\u0430\u0431\u043B\u043E\u043D\u043E\u043C.",
+        btnExportTemplate: "\u0415\u043A\u0441\u043F\u043E\u0440\u0442\u0443\u0432\u0430\u0442\u0438 \u0448\u0430\u0431\u043B\u043E\u043D \u0434\u043B\u044F Templater",
+        dateFormatName: "\u0424\u043E\u0440\u043C\u0430\u0442 \u0434\u0430\u0442\u0438 \u0442\u0430 \u043F\u0430\u043F\u043E\u043A \u0441\u043D\u0443",
+        dateFormatDesc: "\u0412\u0438\u0437\u043D\u0430\u0447\u0430\u0454 \u0444\u043E\u0440\u043C\u0430\u0442 \u0456\u043C\u0435\u043D\u0456 \u0444\u0430\u0439\u043B\u0443 \u0442\u0430 \u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u0443 \u043F\u0430\u043F\u043E\u043A (\u0447\u0435\u0440\u0435\u0437 \u0441\u043B\u0435\u0448 /) \u0434\u043B\u044F \u043D\u043E\u0432\u0438\u0445 \u0441\u043D\u0456\u0432. \u0421\u0443\u043C\u0456\u0441\u043D\u043E \u0437 Moment.js.",
+        dateFormatCustom: "\u0421\u0432\u0456\u0439 \u0444\u043E\u0440\u043C\u0430\u0442 (Custom)...",
+        sectionSimilarity: "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u0438 \u0441\u0445\u043E\u0436\u043E\u0441\u0442\u0456 \u0442\u0430 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432",
+        thresholdName: "\u041F\u043E\u0440\u0456\u0433 \u0441\u0445\u043E\u0436\u043E\u0441\u0442\u0456 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439 (\u0441\u0442\u0430\u0440\u0438\u0439)",
+        thresholdDesc: "\u041C\u0456\u043D\u0456\u043C\u0430\u043B\u044C\u043D\u0438\u0439 \u043A\u043E\u0441\u0438\u043D\u0443\u0441\u043D\u0438\u0439 \u043A\u043E\u0435\u0444\u0456\u0446\u0456\u0454\u043D\u0442 \u0434\u043B\u044F \u043F\u0456\u0434\u0442\u044F\u0433\u0443\u0432\u0430\u043D\u043D\u044F \u0441\u0445\u043E\u0436\u0438\u0445 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439 (Deprecated).",
+        narrativeThresholdName: "\u041F\u043E\u0440\u0456\u0433 \u0441\u044E\u0436\u0435\u0442\u043D\u043E\u0457 \u0441\u0445\u043E\u0436\u043E\u0441\u0442\u0456 (Narrative)",
+        narrativeThresholdDesc: "\u041C\u0456\u043D\u0456\u043C\u0430\u043B\u044C\u043D\u0430 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0430 \u0441\u0445\u043E\u0436\u0456\u0441\u0442\u044C (vecSim) \u0434\u043B\u044F \u0437\u0432'\u044F\u0437\u043A\u0443 \u0441\u043D\u0456\u0432 \u0437\u0430 \u0441\u044E\u0436\u0435\u0442\u043E\u043C/\u0430\u0442\u043C\u043E\u0441\u0444\u0435\u0440\u043E\u044E (0.0 - 1.0).",
+        dreamSignFreqName: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430 \u0447\u0430\u0441\u0442\u043E\u0442\u0430 Dream Sign",
+        dreamSignFreqDesc: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044C \u0441\u043D\u0456\u0432, \u0443 \u044F\u043A\u0438\u0445 \u043C\u043E\u0436\u0435 \u0437'\u044F\u0432\u043B\u044F\u0442\u0438\u0441\u044F \u043E\u0431'\u0454\u043A\u0442/\u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436, \u0449\u043E\u0431 \u0432\u0432\u0430\u0436\u0430\u0442\u0438\u0441\u044F \u0443\u043D\u0456\u043A\u0430\u043B\u044C\u043D\u0438\u043C \u0437\u0432'\u044F\u0437\u043A\u043E\u043C.",
+        emotionFreqName: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430 \u0447\u0430\u0441\u0442\u043E\u0442\u0430 \u0435\u043C\u043E\u0446\u0456\u0457",
+        emotionFreqDesc: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044C \u0441\u043D\u0456\u0432, \u0443 \u044F\u043A\u0438\u0445 \u043C\u043E\u0436\u0435 \u0437\u0443\u0441\u0442\u0440\u0456\u0447\u0430\u0442\u0438\u0441\u044F \u0435\u043C\u043E\u0446\u0456\u044F, \u0449\u043E\u0431 \u0441\u0442\u0432\u043E\u0440\u0438\u0442\u0438 \u0435\u043C\u043E\u0446\u0456\u0439\u043D\u0438\u0439 \u0437\u0432'\u044F\u0437\u043E\u043A.",
+        limitName: "\u041B\u0456\u043C\u0456\u0442 \u0441\u0445\u043E\u0436\u0438\u0445 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439",
+        limitDesc: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044C \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439, \u044F\u043A\u0456 \u043F\u0435\u0440\u0435\u0434\u0430\u044E\u0442\u044C\u0441\u044F \u0443 \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442\u0456 \u0434\u043E OpenAI.",
+        autoUpdateName: "\u0410\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u043D\u043E \u043E\u043D\u043E\u0432\u043B\u044E\u0432\u0430\u0442\u0438 \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0438",
+        autoUpdateDesc: "\u0410\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u043D\u043E \u0440\u043E\u0437\u0440\u0430\u0445\u043E\u0432\u0443\u0432\u0430\u0442\u0438 \u0442\u0430 \u043E\u043D\u043E\u0432\u043B\u044E\u0432\u0430\u0442\u0438 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0456 \u0434\u0430\u043D\u0456 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439 \u043F\u0456\u0441\u043B\u044F \u0430\u043D\u0430\u043B\u0456\u0437\u0443 \u0441\u043D\u0443.",
+        sectionMaintenance: "\u041E\u0431\u0441\u043B\u0443\u0433\u043E\u0432\u0443\u0432\u0430\u043D\u043D\u044F \u0442\u0430 \u0421\u043A\u0438\u0434\u0430\u043D\u043D\u044F",
+        btnRebuildEmbeddings: "\u041E\u043D\u043E\u0432\u0438\u0442\u0438 \u0432\u0441\u0456 \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0438 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439",
+        resetBlockTitle: "\u0421\u043A\u0438\u0434\u0430\u043D\u043D\u044F \u0430\u043D\u0430\u043B\u0456\u0442\u0438\u0447\u043D\u0438\u0445 \u0434\u0430\u043D\u0438\u0445",
+        resetBlockDesc: "\u0412\u0438\u0434\u0430\u043B\u0438\u0442\u0438 \u0432\u0441\u0456 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0456, \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u0456 \u0434\u0430\u0442\u0438 \u0442\u0430 \u043F\u043E\u0432\u0435\u0440\u043D\u0443\u0442\u0438 \u043F\u043E\u0447\u0430\u0442\u043A\u043E\u0432\u0438\u0439 AI-\u0441\u0442\u0430\u043D \u0441\u043D\u0456\u0432",
+        // Dataview Columns
+        dvTotalDreams: "\u0412\u0441\u044C\u043E\u0433\u043E \u0441\u043D\u0456\u0432",
+        dvLucidDreams: "\u0423\u0441\u0432\u0456\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0445 (\u041E\u0421)",
+        dvLucidPercent: "% \u041E\u0421",
+        dvTriggerConcept: "\u0422\u0440\u0438\u0433\u0435\u0440 / \u041F\u043E\u043D\u044F\u0442\u0442\u044F",
+        dvCategory: "\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0456\u044F",
+        dvFrequency: "\u0427\u0430\u0441\u0442\u043E\u0442\u0430 \u0443 \u0441\u043D\u0430\u0445",
+        dvLastSeen: "\u041E\u0441\u0442\u0430\u043D\u043D\u044F \u043F\u043E\u044F\u0432\u0430",
+        dvEmotionState: "\u0415\u043C\u043E\u0446\u0456\u044F / \u0421\u0442\u0430\u043D",
+        dvAppearances: "\u041F\u043E\u044F\u0432 \u0443 \u0441\u043D\u0430\u0445",
+        dvLastDream: "\u041E\u0441\u0442\u0430\u043D\u043D\u0456\u0439 \u0441\u043E\u043D",
+        dvIdeaConcept: "\u0406\u0434\u0435\u044F / \u041A\u043E\u043D\u0446\u0435\u043F\u0442",
+        dvType: "\u0422\u0438\u043F",
+        dvDescription: "\u041E\u043F\u0438\u0441 \u0442\u0430 \u0441\u044E\u0436\u0435\u0442\u043D\u0438\u0439 \u043F\u043E\u0442\u0435\u043D\u0446\u0456\u0430\u043B",
+        dvMentions: "\u0417\u0433\u0430\u0434\u043E\u043A \u0443 \u0441\u043D\u0430\u0445",
+        dvDream: "\u0421\u043E\u043D",
+        dvDate: "\u0414\u0430\u0442\u0430",
+        dvLucidType: "\u041E\u0421",
+        dvNormalType: "\u0417\u0432\u0438\u0447\u0430\u0439\u043D\u0438\u0439",
+        dvCharacters: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456",
+        dvPlaces: "\u041B\u043E\u043A\u0430\u0446\u0456\u0457",
+        dvConcepts: "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438",
+        dvDreams: "\u0421\u043D\u0456\u0432",
+        // Note Headers & Placeholders
+        tplDreamHeader: "# \u0421\u043E\u043D",
+        tplPlaceholder: "> \u0412\u0432\u0435\u0434\u0456\u0442\u044C \u0441\u044E\u0434\u0438 \u0441\u0432\u0456\u0439 \u0442\u0435\u043A\u0441\u0442 \u0441\u043D\u0443...",
+        tplAiHeader: "# AI \u0430\u043D\u0430\u043B\u0456\u0437",
+        tplSummaryHeader: "## \u041A\u043E\u0440\u043E\u0442\u043A\u0438\u0439 \u043E\u043F\u0438\u0441",
+        tplConnectionsHeader: "## \u041C\u043E\u0436\u043B\u0438\u0432\u0456 \u0437\u0432'\u044F\u0437\u043A\u0438 \u0437 \u043F\u043E\u043F\u0435\u0440\u0435\u0434\u043D\u0456\u043C\u0438 \u0441\u043D\u0430\u043C\u0438",
+        entDescHeader: "## \u041E\u043F\u0438\u0441 \u0442\u0430 \u0441\u044E\u0436\u0435\u0442\u043D\u0438\u0439 \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442",
+        entRelHeader: "## \u041F\u043E\u0432'\u044F\u0437\u0430\u043D\u0456 \u0441\u043D\u0438",
+        entEmptyDesc: "\u041E\u043F\u0438\u0441 \u0431\u0443\u0434\u0435 \u0434\u043E\u0434\u0430\u043D\u043E \u043F\u0456\u0441\u043B\u044F \u043D\u043E\u0432\u0438\u0445 \u0441\u043D\u0456\u0432.",
+        indexFolderSubname: "\u0406\u043D\u0434\u0435\u043A\u0441",
+        // API Errors
+        errNoApiKey: "OpenAI API Key \u043D\u0435 \u0432\u043A\u0430\u0437\u0430\u043D\u043E! \u0412\u043A\u0430\u0436\u0456\u0442\u044C \u0439\u043E\u0433\u043E \u0443 \u043D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F\u0445 \u043F\u043B\u0430\u0433\u0456\u043D\u0430.",
+        errEmbedding: "\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u043E\u0442\u0440\u0438\u043C\u0430\u0442\u0438 embedding \u0432\u0456\u0434 OpenAI",
+        errBatchEmbedding: "\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u043E\u0442\u0440\u0438\u043C\u0430\u0442\u0438 batch embeddings \u0432\u0456\u0434 OpenAI",
+        errInvalidJson: "\u041E\u0442\u0440\u0438\u043C\u0430\u043D\u043E \u043D\u0435\u043A\u043E\u0440\u0435\u043A\u0442\u043D\u0438\u0439 JSON \u0432\u0456\u0434 OpenAI",
+        errChatCompletion: "\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u043E\u0442\u0440\u0438\u043C\u0430\u0442\u0438 \u0432\u0456\u0434\u043F\u043E\u0432\u0456\u0434\u044C \u0432\u0456\u0434 OpenAI Chat Completion",
+        btnResetData: "\u0421\u043A\u0438\u043D\u0443\u0442\u0438 \u0432\u0441\u0456 \u0434\u0430\u043D\u0456",
+        // Language, summary length, misc (previously hardcoded)
+        languageName: "\u041C\u043E\u0432\u0430 \u043F\u043B\u0430\u0433\u0456\u043D\u0430",
+        languageDesc: "\u041C\u043E\u0432\u0430 \u0456\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0443, \u0437\u0433\u0435\u043D\u0435\u0440\u043E\u0432\u0430\u043D\u0438\u0445 \u043D\u043E\u0442\u0430\u0442\u043E\u043A, \u0434\u0430\u0448\u0431\u043E\u0440\u0434\u0456\u0432 \u0442\u0430 \u0456\u043D\u0434\u0435\u043A\u0441\u0456\u0432. \xAB\u0410\u0432\u0442\u043E\xBB \u0432\u0438\u0437\u043D\u0430\u0447\u0430\u0454 \u043C\u043E\u0432\u0443 \u0437\u0430 \u043D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F\u043C\u0438 Obsidian. \u041D\u0430\u0437\u0432\u0438 \u043A\u043E\u043C\u0430\u043D\u0434 \u043E\u043D\u043E\u0432\u043B\u044F\u0442\u044C\u0441\u044F \u043F\u0456\u0441\u043B\u044F \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0443.",
+        languageAuto: "\u0410\u0432\u0442\u043E (\u043C\u043E\u0432\u0430 Obsidian)",
+        summaryMaxName: "\u0414\u043E\u0432\u0436\u0438\u043D\u0430 \u043A\u043E\u0440\u043E\u0442\u043A\u043E\u0433\u043E \u043E\u043F\u0438\u0441\u0443",
+        summaryMaxDesc: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044C \u0440\u0435\u0447\u0435\u043D\u044C \u0443 \u043A\u043E\u0440\u043E\u0442\u043A\u043E\u043C\u0443 \u043E\u043F\u0438\u0441\u0456 \u0441\u043D\u0443 (AI-\u0440\u0435\u0437\u044E\u043C\u0435). \u0414\u0443\u0436\u0435 \u043A\u043E\u0440\u043E\u0442\u043A\u0456 \u0441\u043D\u0438 \u0437\u0430\u0432\u0436\u0434\u0438 \u043E\u0442\u0440\u0438\u043C\u0443\u044E\u0442\u044C \u043E\u0434\u043D\u0435 \u0440\u0435\u0447\u0435\u043D\u043D\u044F.",
+        errInvalidDate: "\u041D\u0435\u043A\u043E\u0440\u0435\u043A\u0442\u043D\u0438\u0439 \u0444\u043E\u0440\u043C\u0430\u0442 \u0434\u0430\u0442\u0438",
+        errTemplateExport: "\u041F\u043E\u043C\u0438\u043B\u043A\u0430 \u0435\u043A\u0441\u043F\u043E\u0440\u0442\u0443 \u0448\u0430\u0431\u043B\u043E\u043D\u0443: {msg}",
+        previewLabel: "\u041F\u043E\u043F\u0435\u0440\u0435\u0434\u043D\u0456\u0439 \u043F\u0435\u0440\u0435\u0433\u043B\u044F\u0434",
+        noSimilarDreams: "_\u041F\u043E\u043A\u0438 \u0449\u043E \u043D\u0435 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u043E \u0441\u0445\u043E\u0436\u0438\u0445 \u043F\u043E\u043F\u0435\u0440\u0435\u0434\u043D\u0456\u0445 \u0441\u043D\u0456\u0432._"
+      },
+      en: {
+        // Dashboard
+        dashboardFileName: "Dream Dashboard.md",
+        dashboardTitle: "# Dreams Analytics & Dashboard",
+        dashboardCallout: "> [!INFO] Analytics & Statistics\n> This dashboard was automatically generated by **Dream Analyzer**. It contains Dataview queries for tracking dream statistics, Dream Signs, emotional background, and creative ideas.",
+        dashboardSectionStats: "## Journal & Lucidity Statistics (LD)",
+        dashboardSectionSigns: "## Dream Signs for Lucidity\n*Most frequent symbols, characters, and places \u2014 your reality check triggers.*",
+        dashboardSectionEmotions: "## Emotional Background & Psychological States\n*Most frequent emotions and internal states in your dreams.*",
+        dashboardSectionCreative: "## Dream World: Concepts & Creative Ideas\n*Abstract ideas, unique locations, and vivid characters with descriptions.*",
+        dashboardSectionLucid: "## Lucid Dreams (LD)\n*Journal of your successful lucid dreams.*",
+        dashboardSectionRecent: "## Recent Journal Entries",
+        // Dataview notice
+        dataviewNotice: "It is recommended to install the Dataview plugin to render interactive tables in Dashboard and Indexes.",
+        // Ribbon & Commands
+        ribbonAnalyze: "Analyze Dream (Dream Analyzer)",
+        ribbonCreateDream: "Create Today's Dream",
+        cmdAnalyze: "Analyze Active Dream Note",
+        cmdCreateDream: "Create Today's Dream Note",
+        cmdCreateCustomDateDream: "Create Dream Note for Selected Date...",
+        cmdRebuildEmbeddings: "Rebuild Entity Embeddings",
+        cmdResetAllData: "Reset All Analysis Data & Entities...",
+        contextMenuAnalyze: "Analyze Dream",
+        // Date Modal
+        dateModalTitle: "Select Dream Date",
+        dateModalLabel: "Dream Date",
+        dateModalButton: "Create / Open Dream",
+        // Reset Modal & Settings
+        resetModalTitle: "Reset All Entities & Embeddings Database",
+        resetModalDesc: "This will delete all entity notes, clear vector databases (embeddings.json), and reset analyzed AI content in all dreams. Your original dream texts will remain untouched.",
+        resetModalConfirmButton: "Reset Everything",
+        resetModalCancelButton: "Cancel",
+        resetSuccess: "Reset dreams: {dreams}, deleted entity files: {entities}.",
+        // Notices & Alerts
+        openDreamNoteFirst: "Please open a dream note first",
+        dreamAlreadyExists: "A dream note for this date already exists",
+        dreamCreated: "Created dream note",
+        templateExportSuccess: "Templater template exported to {path}",
+        noDreamNoteOpen: "No open dream note",
+        errNotADream: "This file does not appear to be a dream. Please add 'type: dream' property or a #dream tag.",
+        dreamTextTooShort: "Dream text is too short or missing! Please fill in the dream description in the note.",
+        rebuildStarted: "Started batch updating embeddings...",
+        rebuildSuccess: "Updated embeddings for {count} entities!",
+        rebuildError: "Error updating embeddings: {msg}",
+        dreamAnalyzedSuccess: "Dream successfully analyzed in {sec}s!",
+        connDreamSigns: "Shared Dream Signs",
+        connEmotions: "Emotional Resonance",
+        connNarrative: "Narrative similarity",
+        // Progress Steps
+        step1VectorGen: "Generating dream vector embeddings...",
+        step2SearchEntities: "Searching for similar entities...",
+        step3OpenAiReq: "Requesting OpenAI ({model})...",
+        step4CreateEntities: "Creating entities and calculating connections...",
+        step5BatchUpdate: "Batch updating vector embeddings...",
+        // Settings Tab
+        settingsTitle: "Dream Analyzer Settings",
+        sectionOpenAi: "OpenAI API Parameters",
+        apiKeyName: "OpenAI API Key",
+        apiKeyDesc: "Enter your personal OpenAI API Key (or store it in Obsidian SecretStorage). Key is kept secure.",
+        selectSecretStorageKey: "-- Select key from SecretStorage --",
+        apiKeyPlaceholder: "sk-... or secret name from SecretStorage",
+        modelName: "Dream Analysis Model",
+        modelDesc: "OpenAI GPT model for analyzing dream texts and extracting entities.",
+        embeddingModelName: "Vector Embedding Model",
+        embeddingModelDesc: "Model for calculating vector similarity between dreams and entities.",
+        sectionFolders: "Folders & Structure",
+        dreamsFolderName: "Dreams & Entities Storage Folder",
+        dreamsFolderDesc: "Base folder in vault for dreams, entities, and vector databases.",
+        templatePathName: "Templater Template Path",
+        templatePathDesc: "Path to a Templater / Calendar compatible template. If the file does not exist, it is created automatically with the default template.",
+        btnExportTemplate: "Export Templater Template",
+        dateFormatName: "Dream Date & Folder Format",
+        dateFormatDesc: "Defines the file name format and folder structure (using /) for new dreams. Uses Moment.js syntax.",
+        dateFormatCustom: "Custom format...",
+        sectionSimilarity: "Similarity & Connection Parameters",
+        thresholdName: "Entity Similarity Threshold (old)",
+        thresholdDesc: "Minimum cosine similarity score for matching existing entities (Deprecated).",
+        narrativeThresholdName: "Narrative Similarity Threshold",
+        narrativeThresholdDesc: "Minimum vector similarity (vecSim) to connect dreams by plot/atmosphere (0.0 - 1.0).",
+        dreamSignFreqName: "Max Dream Sign Frequency",
+        dreamSignFreqDesc: "Maximum number of dreams an object/character can appear in to be considered a unique connection.",
+        emotionFreqName: "Max Emotion Frequency",
+        emotionFreqDesc: "Maximum number of dreams an emotion can appear in to create an emotional connection.",
+        limitName: "Similar Entities Limit",
+        limitDesc: "Maximum number of existing entities provided in context to OpenAI.",
+        autoUpdateName: "Auto Update Embeddings",
+        autoUpdateDesc: "Automatically calculate and update vector embeddings after dream analysis.",
+        sectionMaintenance: "Maintenance & Reset",
+        btnRebuildEmbeddings: "Rebuild All Entity Embeddings",
+        resetBlockTitle: "Reset Analytics Data",
+        resetBlockDesc: "Delete all entities, reset timestamps, and return dreams to initial AI state",
+        // Dataview Columns
+        dvTotalDreams: "Total Dreams",
+        dvLucidDreams: "Lucid Dreams (LD)",
+        dvLucidPercent: "% LD",
+        dvTriggerConcept: "Trigger / Concept",
+        dvCategory: "Category",
+        dvFrequency: "Dream Frequency",
+        dvLastSeen: "Last Seen",
+        dvEmotionState: "Emotion / State",
+        dvAppearances: "Appearances",
+        dvLastDream: "Last Dream",
+        dvIdeaConcept: "Idea / Concept",
+        dvType: "Type",
+        dvDescription: "Description & Story Potential",
+        dvMentions: "Mentions",
+        dvDream: "Dream",
+        dvDate: "Date",
+        dvLucidType: "LD",
+        dvNormalType: "Regular",
+        dvCharacters: "Characters",
+        dvPlaces: "Places",
+        dvConcepts: "Concepts",
+        dvDreams: "Dreams",
+        // Note Headers & Placeholders
+        tplDreamHeader: "# Dream",
+        tplPlaceholder: "> Enter your dream text here...",
+        tplAiHeader: "# AI Analysis",
+        tplSummaryHeader: "## Summary",
+        tplConnectionsHeader: "## Possible Connections",
+        entDescHeader: "## Description & Story Context",
+        entRelHeader: "## Related Dreams",
+        entEmptyDesc: "Description will be updated after new dreams.",
+        indexFolderSubname: "Index",
+        // API Errors
+        errNoApiKey: "OpenAI API Key is missing! Set it in plugin settings.",
+        errEmbedding: "Failed to get embedding from OpenAI",
+        errBatchEmbedding: "Failed to get batch embeddings from OpenAI",
+        errInvalidJson: "Received invalid JSON from OpenAI",
+        errChatCompletion: "Failed to get response from OpenAI Chat Completion",
+        btnResetData: "Reset All Data",
+        // Language, summary length, misc (previously hardcoded)
+        languageName: "Plugin language",
+        languageDesc: 'Language of the interface, generated notes, dashboards and indexes. "Auto" follows the Obsidian language. Command names update after a restart.',
+        languageAuto: "Auto (Obsidian language)",
+        summaryMaxName: "Summary length",
+        summaryMaxDesc: "Maximum number of sentences in the AI summary of a dream. Very short dreams always get a single sentence.",
+        errInvalidDate: "Invalid date format",
+        errTemplateExport: "Template export error: {msg}",
+        previewLabel: "Preview",
+        noSimilarDreams: "_No similar previous dreams found yet._"
+      },
+      ru: {
+        // Dashboard
+        dashboardFileName: "\u0414\u0430\u0448\u0431\u043E\u0440\u0434 \u0441\u043D\u043E\u0432.md",
+        dashboardTitle: "# \u0414\u0430\u0448\u0431\u043E\u0440\u0434 \u0441\u043D\u043E\u0432\u0438\u0434\u0435\u043D\u0438\u0439 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0438",
+        dashboardCallout: "> [!INFO] \u0410\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430 \u0438 \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430\n> \u042D\u0442\u043E\u0442 \u0434\u0430\u0448\u0431\u043E\u0440\u0434 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0441\u043E\u0437\u0434\u0430\u043D \u043F\u043B\u0430\u0433\u0438\u043D\u043E\u043C **Dream Analyzer**. \u041E\u043D \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u0442 \u043A\u043B\u044E\u0447\u0435\u0432\u044B\u0435 Dataview-\u0437\u0430\u043F\u0440\u043E\u0441\u044B \u0434\u043B\u044F \u043E\u0442\u0441\u043B\u0435\u0436\u0438\u0432\u0430\u043D\u0438\u044F \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0438 \u0441\u043D\u043E\u0432, \u043C\u0430\u0440\u043A\u0435\u0440\u043E\u0432 \u043E\u0441\u043E\u0437\u043D\u0430\u043D\u043D\u043E\u0441\u0442\u0438 (Dream Signs), \u044D\u043C\u043E\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0433\u043E \u0444\u043E\u043D\u0430 \u0438 \u0438\u0434\u0435\u0439 \u0434\u043B\u044F \u0442\u0432\u043E\u0440\u0447\u0435\u0441\u0442\u0432\u0430.",
+        dashboardSectionStats: "## \u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0434\u043D\u0435\u0432\u043D\u0438\u043A\u0430 \u0438 \u043E\u0441\u043E\u0437\u043D\u0430\u043D\u043D\u043E\u0441\u0442\u0438 (\u041E\u0421)",
+        dashboardSectionSigns: "## \u041C\u0430\u0440\u043A\u0435\u0440\u044B \u0441\u043D\u043E\u0432 \u0434\u043B\u044F \u043E\u0441\u043E\u0437\u043D\u0430\u043D\u0438\u044F (Dream Signs)\n*\u0421\u0430\u043C\u044B\u0435 \u0447\u0430\u0441\u0442\u044B\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B, \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0438 \u0438 \u043C\u0435\u0441\u0442\u0430 \u2014 \u0432\u0430\u0448\u0438 \u0442\u0440\u0438\u0433\u0433\u0435\u0440\u044B \u0434\u043B\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438 \u0440\u0435\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u0438 \u0432\u043E \u0441\u043D\u0435.*",
+        dashboardSectionEmotions: "## \u042D\u043C\u043E\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0439 \u0444\u043E\u043D \u0438 \u043F\u0441\u0438\u0445\u043E\u043B\u043E\u0433\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044F\n*\u042D\u043C\u043E\u0446\u0438\u0438 \u0438 \u0432\u043D\u0443\u0442\u0440\u0435\u043D\u043D\u0438\u0435 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044F, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u0447\u0430\u0449\u0435 \u0432\u0441\u0435\u0433\u043E \u0432\u043E\u0437\u043D\u0438\u043A\u0430\u044E\u0442 \u0432 \u0441\u043D\u043E\u0432\u0438\u0434\u0435\u043D\u0438\u044F\u0445.*",
+        dashboardSectionCreative: "## \u041C\u0438\u0440 \u0441\u043D\u043E\u0432: \u041A\u043E\u043D\u0446\u0435\u043F\u0442\u044B & \u0418\u0434\u0435\u0438 \u0434\u043B\u044F \u0442\u0432\u043E\u0440\u0447\u0435\u0441\u0442\u0432\u0430 \u0438 \u043A\u043D\u0438\u0433\n*\u0410\u0431\u0441\u0442\u0440\u0430\u043A\u0442\u043D\u044B\u0435 \u0438\u0434\u0435\u0438, \u0443\u043D\u0438\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u043B\u043E\u043A\u0430\u0446\u0438\u0438 \u0438 \u044F\u0440\u043A\u0438\u0435 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0438 \u0441 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435\u043C.*",
+        dashboardSectionLucid: "## \u041E\u0441\u043E\u0437\u043D\u0430\u043D\u043D\u044B\u0435 \u0441\u043D\u043E\u0432\u0438\u0434\u0435\u043D\u0438\u044F (\u041E\u0421)\n*\u0416\u0443\u0440\u043D\u0430\u043B \u0432\u0430\u0448\u0438\u0445 \u0443\u0441\u043F\u0435\u0448\u043D\u044B\u0445 \u043E\u0441\u043E\u0437\u043D\u0430\u043D\u043D\u044B\u0445 \u0441\u043D\u043E\u0432.*",
+        dashboardSectionRecent: "## \u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0435 \u0437\u0430\u043F\u0438\u0441\u0438 \u0434\u043D\u0435\u0432\u043D\u0438\u043A\u0430",
+        // Dataview notice
+        dataviewNotice: "\u0414\u043B\u044F \u043E\u0442\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u0438\u043D\u0442\u0435\u0440\u0430\u043A\u0442\u0438\u0432\u043D\u044B\u0445 \u0442\u0430\u0431\u043B\u0438\u0446 \u0432 \u0414\u0430\u0448\u0431\u043E\u0440\u0434\u0435 \u0438 \u0418\u043D\u0434\u0435\u043A\u0441\u0430\u0445 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0435\u0442\u0441\u044F \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u043B\u0430\u0433\u0438\u043D Dataview.",
+        // Ribbon & Commands
+        ribbonAnalyze: "\u0410\u043D\u0430\u043B\u0438\u0437\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u043E\u043D (Dream Analyzer)",
+        ribbonCreateDream: "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0441\u043E\u043D \u043D\u0430 \u0441\u0435\u0433\u043E\u0434\u043D\u044F",
+        cmdAnalyze: "\u0410\u043D\u0430\u043B\u0438\u0437\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0430\u043A\u0442\u0438\u0432\u043D\u044B\u0439 \u0441\u043E\u043D",
+        cmdCreateDream: "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0441\u043E\u043D \u043D\u0430 \u0441\u0435\u0433\u043E\u0434\u043D\u044F",
+        cmdCreateCustomDateDream: "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0441\u043E\u043D \u043D\u0430 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u0443\u044E \u0434\u0430\u0442\u0443...",
+        cmdRebuildEmbeddings: "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u044D\u043C\u0431\u0435\u0434\u0434\u0438\u043D\u0433\u0438 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439",
+        cmdResetAllData: "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0432\u0441\u0435 \u043F\u0440\u043E\u0430\u043D\u0430\u043B\u0438\u0437\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435 \u0438 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0438...",
+        contextMenuAnalyze: "\u0410\u043D\u0430\u043B\u0438\u0437\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u043E\u043D",
+        // Date Modal
+        dateModalTitle: "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u0430\u0442\u0443 \u0441\u043D\u0430",
+        dateModalLabel: "\u0414\u0430\u0442\u0430 \u0441\u043D\u0430",
+        dateModalButton: "\u0421\u043E\u0437\u0434\u0430\u0442\u044C / \u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u043E\u043D",
+        // Reset Modal & Settings
+        resetModalTitle: "\u041E\u0447\u0438\u0441\u0442\u043A\u0430 \u0432\u0441\u0435\u0445 \u043D\u0430\u0439\u0434\u0435\u043D\u043D\u044B\u0445 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439 \u0438 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u043E\u0439 \u0431\u0430\u0437\u044B",
+        resetModalDesc: "\u042D\u0442\u043E \u0443\u0434\u0430\u043B\u0438\u0442 \u0432\u0441\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439, \u043E\u0431\u043D\u0443\u043B\u0438\u0442 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u044B\u0435 \u0431\u0430\u0437\u044B (embeddings.json) \u0438 \u0441\u0431\u0440\u043E\u0441\u0438\u0442 \u043F\u0440\u043E\u0430\u043D\u0430\u043B\u0438\u0437\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u043E\u0435 AI-\u0441\u043E\u0434\u0435\u0440\u0436\u0438\u043C\u043E\u0435 \u0432\u0441\u0435\u0445 \u0441\u043D\u043E\u0432 \u043A \u0438\u0441\u0445\u043E\u0434\u043D\u043E\u043C\u0443 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044E. \u0422\u0435\u043A\u0441\u0442\u044B \u0441\u0430\u043C\u0438\u0445 \u0441\u043D\u043E\u0432 \u043E\u0441\u0442\u0430\u043D\u0443\u0442\u0441\u044F \u043D\u0435\u0442\u0440\u043E\u043D\u0443\u0442\u044B\u043C\u0438.",
+        resetModalConfirmButton: "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0432\u0441\u0451",
+        resetModalCancelButton: "\u041E\u0442\u043C\u0435\u043D\u0430",
+        resetSuccess: "\u0421\u0431\u0440\u043E\u0448\u0435\u043D\u043E \u0441\u043D\u043E\u0432: {dreams}, \u0443\u0434\u0430\u043B\u0435\u043D\u043E \u0444\u0430\u0439\u043B\u043E\u0432 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439: {entities}.",
+        // Notices & Alerts
+        openDreamNoteFirst: "\u041F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430, \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0443 \u0441\u043D\u0430",
+        dreamAlreadyExists: "\u0417\u0430\u043C\u0435\u0442\u043A\u0430 \u0441\u043D\u0430 \u043D\u0430 \u044D\u0442\u0443 \u0434\u0430\u0442\u0443 \u0443\u0436\u0435 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u0435\u0442",
+        dreamCreated: "\u0421\u043E\u0437\u0434\u0430\u043D\u0430 \u0437\u0430\u043C\u0435\u0442\u043A\u0430 \u0441\u043D\u0430",
+        templateExportSuccess: "\u0428\u0430\u0431\u043B\u043E\u043D \u0434\u043B\u044F Templater \u0443\u0441\u043F\u0435\u0448\u043D\u043E \u044D\u043A\u0441\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u043D \u0432 {path}",
+        noDreamNoteOpen: "\u041D\u0435\u0442 \u043E\u0442\u043A\u0440\u044B\u0442\u043E\u0439 \u0437\u0430\u043C\u0435\u0442\u043A\u0438 \u0441\u043D\u0430",
+        errNotADream: "\u042D\u0442\u043E\u0442 \u0444\u0430\u0439\u043B \u043D\u0435 \u043F\u043E\u0445\u043E\u0436 \u043D\u0430 \u0441\u043E\u043D. \u0423\u0431\u0435\u0434\u0438\u0442\u0435\u0441\u044C, \u0447\u0442\u043E \u0443 \u043D\u0435\u0433\u043E \u0435\u0441\u0442\u044C \u0441\u0432\u043E\u0439\u0441\u0442\u0432\u043E 'type: dream' \u0438\u043B\u0438 \u0442\u0435\u0433 #dream.",
+        dreamTextTooShort: "\u0422\u0435\u043A\u0441\u0442 \u0441\u043D\u0430 \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0439 \u0438\u043B\u0438 \u043E\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442! \u0417\u0430\u043F\u043E\u043B\u043D\u0438\u0442\u0435 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0441\u043D\u0430 \u0432 \u0437\u0430\u043C\u0435\u0442\u043A\u0435.",
+        rebuildStarted: "\u041D\u0430\u0447\u0430\u0442\u043E \u043F\u0430\u043A\u0435\u0442\u043D\u043E\u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u044D\u043C\u0431\u0435\u0434\u0434\u0438\u043D\u0433\u043E\u0432...",
+        rebuildSuccess: "\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u044B \u044D\u043C\u0431\u0435\u0434\u0434\u0438\u043D\u0433\u0438 \u0434\u043B\u044F {count} \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439!",
+        rebuildError: "\u041E\u0448\u0438\u0431\u043A\u0430 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u044D\u043C\u0431\u0435\u0434\u0434\u0438\u043D\u0433\u043E\u0432: {msg}",
+        dreamAnalyzedSuccess: "\u0421\u043E\u043D \u0443\u0441\u043F\u0435\u0448\u043D\u043E \u043F\u0440\u043E\u0430\u043D\u0430\u043B\u0438\u0437\u0438\u0440\u043E\u0432\u0430\u043D \u0437\u0430 {sec}\u0441!",
+        connDreamSigns: "\u041E\u0431\u0449\u0438\u0435 Dream Signs",
+        connEmotions: "\u042D\u043C\u043E\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0439 \u0440\u0435\u0437\u043E\u043D\u0430\u043D\u0441",
+        connNarrative: "\u0421\u044E\u0436\u0435\u0442\u043D\u043E\u0435 \u0441\u0445\u043E\u0434\u0441\u0442\u0432\u043E",
+        // Progress Steps
+        step1VectorGen: "\u0413\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u044B\u0445 \u0434\u0430\u043D\u043D\u044B\u0445 \u0441\u043D\u0430...",
+        step2SearchEntities: "\u041F\u043E\u0438\u0441\u043A \u043F\u043E\u0445\u043E\u0436\u0438\u0445 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439...",
+        step3OpenAiReq: "\u0417\u0430\u043F\u0440\u043E\u0441 \u043A OpenAI ({model})...",
+        step4CreateEntities: "\u0421\u043E\u0437\u0434\u0430\u043D\u0438\u0435 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439 \u0438 \u0440\u0430\u0441\u0447\u0451\u0442 \u0441\u0432\u044F\u0437\u0435\u0439...",
+        step5BatchUpdate: "\u041F\u0430\u043A\u0435\u0442\u043D\u043E\u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u044B\u0445 \u044D\u043C\u0431\u0435\u0434\u0434\u0438\u043D\u0433\u043E\u0432...",
+        // Settings Tab
+        settingsTitle: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0430\u043D\u0430\u043B\u0438\u0437\u0430\u0442\u043E\u0440\u0430 \u0441\u043D\u043E\u0432 (Dream Analyzer)",
+        sectionOpenAi: "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B OpenAI API",
+        apiKeyName: "OpenAI API Key",
+        apiKeyDesc: "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0441\u0432\u043E\u0439 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0439 API-\u043A\u043B\u044E\u0447 OpenAI (\u0438\u043B\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0435\u0433\u043E \u0432 Obsidian SecretStorage). \u041A\u043B\u044E\u0447 \u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u043D\u0430\u0434\u0451\u0436\u043D\u043E.",
+        selectSecretStorageKey: "-- \u0412\u044B\u0431\u0440\u0430\u0442\u044C \u043A\u043B\u044E\u0447 \u0438\u0437 SecretStorage --",
+        apiKeyPlaceholder: "sk-... \u0438\u043B\u0438 \u0438\u043C\u044F \u0441\u0435\u043A\u0440\u0435\u0442\u0430 \u0438\u0437 SecretStorage",
+        modelName: "\u041C\u043E\u0434\u0435\u043B\u044C \u0430\u043D\u0430\u043B\u0438\u0437\u0430 \u0441\u043D\u043E\u0432",
+        modelDesc: "\u041C\u043E\u0434\u0435\u043B\u044C OpenAI GPT \u0434\u043B\u044F \u0430\u043D\u0430\u043B\u0438\u0437\u0430 \u0442\u0435\u043A\u0441\u0442\u0430 \u0441\u043D\u043E\u0432 \u0438 \u0438\u0437\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u044F \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439.",
+        embeddingModelName: "\u041C\u043E\u0434\u0435\u043B\u044C \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u044B\u0445 \u044D\u043C\u0431\u0435\u0434\u0434\u0438\u043D\u0433\u043E\u0432",
+        embeddingModelDesc: "\u041C\u043E\u0434\u0435\u043B\u044C \u0434\u043B\u044F \u0440\u0430\u0441\u0447\u0451\u0442\u0430 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u043E\u0433\u043E \u0441\u0445\u043E\u0434\u0441\u0442\u0432\u0430 \u043C\u0435\u0436\u0434\u0443 \u0441\u043D\u0430\u043C\u0438 \u0438 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u044F\u043C\u0438.",
+        sectionFolders: "\u041F\u0430\u043F\u043A\u0438 \u0438 \u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u044B",
+        dreamsFolderName: "\u041F\u0430\u043F\u043A\u0430 \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F \u0441\u043D\u043E\u0432 \u0438 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439",
+        dreamsFolderDesc: "\u0411\u0430\u0437\u043E\u0432\u0430\u044F \u043F\u0430\u043F\u043A\u0430 \u0432 \u0445\u0440\u0430\u043D\u0438\u043B\u0438\u0449\u0435 \u0434\u043B\u044F \u0441\u043D\u043E\u0432, \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439 \u0438 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u044B\u0445 \u0431\u0430\u0437.",
+        templatePathName: "\u041F\u0443\u0442\u044C \u043A \u0448\u0430\u0431\u043B\u043E\u043D\u0443 Templater",
+        templatePathDesc: "\u041F\u0443\u0442\u044C \u043A \u0448\u0430\u0431\u043B\u043E\u043D\u0443, \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u0438\u043C\u043E\u043C\u0443 \u0441 Templater / Calendar. \u0415\u0441\u043B\u0438 \u0444\u0430\u0439\u043B\u0430 \u043D\u0435\u0442, \u043E\u043D \u0431\u0443\u0434\u0435\u0442 \u0441\u043E\u0437\u0434\u0430\u043D \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0441\u043E \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u043C \u0448\u0430\u0431\u043B\u043E\u043D\u043E\u043C.",
+        btnExportTemplate: "\u042D\u043A\u0441\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0448\u0430\u0431\u043B\u043E\u043D \u0434\u043B\u044F Templater",
+        dateFormatName: "\u0424\u043E\u0440\u043C\u0430\u0442 \u0434\u0430\u0442\u044B \u0438 \u043F\u0430\u043F\u043E\u043A \u0441\u043D\u0430",
+        dateFormatDesc: "\u041E\u043F\u0440\u0435\u0434\u0435\u043B\u044F\u0435\u0442 \u0444\u043E\u0440\u043C\u0430\u0442 \u0438\u043C\u0435\u043D\u0438 \u0444\u0430\u0439\u043B\u0430 \u0438 \u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u0443 \u043F\u0430\u043F\u043E\u043A (\u0447\u0435\u0440\u0435\u0437 \u0441\u043B\u044D\u0448 /) \u0434\u043B\u044F \u043D\u043E\u0432\u044B\u0445 \u0441\u043D\u043E\u0432. \u0421\u043E\u0432\u043C\u0435\u0441\u0442\u0438\u043C\u043E \u0441 Moment.js.",
+        dateFormatCustom: "\u0421\u0432\u043E\u0439 \u0444\u043E\u0440\u043C\u0430\u0442 (Custom)...",
+        sectionSimilarity: "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u0441\u0445\u043E\u0434\u0441\u0442\u0432\u0430 \u0438 \u0441\u0432\u044F\u0437\u0435\u0439",
+        thresholdName: "\u041F\u043E\u0440\u043E\u0433 \u0441\u0445\u043E\u0434\u0441\u0442\u0432\u0430 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439 (\u0441\u0442\u0430\u0440\u044B\u0439)",
+        thresholdDesc: "\u041C\u0438\u043D\u0438\u043C\u0430\u043B\u044C\u043D\u044B\u0439 \u043A\u043E\u0441\u0438\u043D\u0443\u0441\u043D\u044B\u0439 \u043A\u043E\u044D\u0444\u0444\u0438\u0446\u0438\u0435\u043D\u0442 \u0434\u043B\u044F \u043F\u043E\u0434\u0442\u044F\u0433\u0438\u0432\u0430\u043D\u0438\u044F \u043F\u043E\u0445\u043E\u0436\u0438\u0445 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439 (Deprecated).",
+        narrativeThresholdName: "\u041F\u043E\u0440\u043E\u0433 \u0441\u044E\u0436\u0435\u0442\u043D\u043E\u0433\u043E \u0441\u0445\u043E\u0434\u0441\u0442\u0432\u0430 (Narrative)",
+        narrativeThresholdDesc: "\u041C\u0438\u043D\u0438\u043C\u0430\u043B\u044C\u043D\u043E\u0435 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u043E\u0435 \u0441\u0445\u043E\u0434\u0441\u0442\u0432\u043E (vecSim) \u0434\u043B\u044F \u0441\u0432\u044F\u0437\u0438 \u0441\u043D\u043E\u0432 \u043F\u043E \u0441\u044E\u0436\u0435\u0442\u0443/\u0430\u0442\u043C\u043E\u0441\u0444\u0435\u0440\u0435 (0.0 - 1.0).",
+        dreamSignFreqName: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430\u044F \u0447\u0430\u0441\u0442\u043E\u0442\u0430 Dream Sign",
+        dreamSignFreqDesc: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u043E\u0435 \u043A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0441\u043D\u043E\u0432, \u0432 \u043A\u043E\u0442\u043E\u0440\u044B\u0445 \u043C\u043E\u0436\u0435\u0442 \u043F\u043E\u044F\u0432\u043B\u044F\u0442\u044C\u0441\u044F \u043E\u0431\u044A\u0435\u043A\u0442/\u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436, \u0447\u0442\u043E\u0431\u044B \u0441\u0447\u0438\u0442\u0430\u0442\u044C\u0441\u044F \u0443\u043D\u0438\u043A\u0430\u043B\u044C\u043D\u043E\u0439 \u0441\u0432\u044F\u0437\u044C\u044E.",
+        emotionFreqName: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430\u044F \u0447\u0430\u0441\u0442\u043E\u0442\u0430 \u044D\u043C\u043E\u0446\u0438\u0438",
+        emotionFreqDesc: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u043E\u0435 \u043A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0441\u043D\u043E\u0432, \u0432 \u043A\u043E\u0442\u043E\u0440\u044B\u0445 \u043C\u043E\u0436\u0435\u0442 \u0432\u0441\u0442\u0440\u0435\u0447\u0430\u0442\u044C\u0441\u044F \u044D\u043C\u043E\u0446\u0438\u044F, \u0447\u0442\u043E\u0431\u044B \u0441\u043E\u0437\u0434\u0430\u0442\u044C \u044D\u043C\u043E\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u0443\u044E \u0441\u0432\u044F\u0437\u044C.",
+        limitName: "\u041B\u0438\u043C\u0438\u0442 \u043F\u043E\u0445\u043E\u0436\u0438\u0445 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439",
+        limitDesc: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u043E\u0435 \u043A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439, \u043F\u0435\u0440\u0435\u0434\u0430\u0432\u0430\u0435\u043C\u044B\u0445 \u0432 \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442\u0435 \u0432 OpenAI.",
+        autoUpdateName: "\u0410\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0442\u044C \u044D\u043C\u0431\u0435\u0434\u0434\u0438\u043D\u0433\u0438",
+        autoUpdateDesc: "\u0410\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0440\u0430\u0441\u0441\u0447\u0438\u0442\u044B\u0432\u0430\u0442\u044C \u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0442\u044C \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439 \u043F\u043E\u0441\u043B\u0435 \u0430\u043D\u0430\u043B\u0438\u0437\u0430 \u0441\u043D\u0430.",
+        sectionMaintenance: "\u041E\u0431\u0441\u043B\u0443\u0436\u0438\u0432\u0430\u043D\u0438\u0435 \u0438 \u0441\u0431\u0440\u043E\u0441",
+        btnRebuildEmbeddings: "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u0432\u0441\u0435 \u044D\u043C\u0431\u0435\u0434\u0434\u0438\u043D\u0433\u0438 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439",
+        resetBlockTitle: "\u0421\u0431\u0440\u043E\u0441 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0445 \u0434\u0430\u043D\u043D\u044B\u0445",
+        resetBlockDesc: "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0432\u0441\u0435 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0438, \u043E\u0431\u043D\u043E\u0432\u043B\u0451\u043D\u043D\u044B\u0435 \u0434\u0430\u0442\u044B \u0438 \u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0438\u0441\u0445\u043E\u0434\u043D\u043E\u0435 AI-\u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u0441\u043D\u043E\u0432",
+        // Dataview Columns
+        dvTotalDreams: "\u0412\u0441\u0435\u0433\u043E \u0441\u043D\u043E\u0432",
+        dvLucidDreams: "\u041E\u0441\u043E\u0437\u043D\u0430\u043D\u043D\u044B\u0445 (\u041E\u0421)",
+        dvLucidPercent: "% \u041E\u0421",
+        dvTriggerConcept: "\u0422\u0440\u0438\u0433\u0433\u0435\u0440 / \u041F\u043E\u043D\u044F\u0442\u0438\u0435",
+        dvCategory: "\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u044F",
+        dvFrequency: "\u0427\u0430\u0441\u0442\u043E\u0442\u0430 \u0432\u043E \u0441\u043D\u0430\u0445",
+        dvLastSeen: "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0435 \u043F\u043E\u044F\u0432\u043B\u0435\u043D\u0438\u0435",
+        dvEmotionState: "\u042D\u043C\u043E\u0446\u0438\u044F / \u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435",
+        dvAppearances: "\u041F\u043E\u044F\u0432\u043B\u0435\u043D\u0438\u0439 \u0432\u043E \u0441\u043D\u0430\u0445",
+        dvLastDream: "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u0441\u043E\u043D",
+        dvIdeaConcept: "\u0418\u0434\u0435\u044F / \u041A\u043E\u043D\u0446\u0435\u043F\u0442",
+        dvType: "\u0422\u0438\u043F",
+        dvDescription: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0438 \u0441\u044E\u0436\u0435\u0442\u043D\u044B\u0439 \u043F\u043E\u0442\u0435\u043D\u0446\u0438\u0430\u043B",
+        dvMentions: "\u0423\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u0439 \u0432\u043E \u0441\u043D\u0430\u0445",
+        dvDream: "\u0421\u043E\u043D",
+        dvDate: "\u0414\u0430\u0442\u0430",
+        dvLucidType: "\u041E\u0421",
+        dvNormalType: "\u041E\u0431\u044B\u0447\u043D\u044B\u0439",
+        dvCharacters: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0438",
+        dvPlaces: "\u041B\u043E\u043A\u0430\u0446\u0438\u0438",
+        dvConcepts: "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u044B",
+        dvDreams: "\u0421\u043D\u043E\u0432",
+        // Note Headers & Placeholders
+        tplDreamHeader: "# \u0421\u043E\u043D",
+        tplPlaceholder: "> \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0437\u0434\u0435\u0441\u044C \u0442\u0435\u043A\u0441\u0442 \u0441\u043D\u0430...",
+        tplAiHeader: "# AI \u0430\u043D\u0430\u043B\u0438\u0437",
+        tplSummaryHeader: "## \u041A\u0440\u0430\u0442\u043A\u043E\u0435 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435",
+        tplConnectionsHeader: "## \u0412\u043E\u0437\u043C\u043E\u0436\u043D\u044B\u0435 \u0441\u0432\u044F\u0437\u0438 \u0441 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u043C\u0438 \u0441\u043D\u0430\u043C\u0438",
+        entDescHeader: "## \u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0438 \u0441\u044E\u0436\u0435\u0442\u043D\u044B\u0439 \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442",
+        entRelHeader: "## \u0421\u0432\u044F\u0437\u0430\u043D\u043D\u044B\u0435 \u0441\u043D\u044B",
+        entEmptyDesc: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0431\u0443\u0434\u0435\u0442 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u043E \u043F\u043E\u0441\u043B\u0435 \u043D\u043E\u0432\u044B\u0445 \u0441\u043D\u043E\u0432.",
+        indexFolderSubname: "\u0418\u043D\u0434\u0435\u043A\u0441",
+        // API Errors
+        errNoApiKey: "OpenAI API Key \u043D\u0435 \u0443\u043A\u0430\u0437\u0430\u043D! \u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u0435\u0433\u043E \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u043F\u043B\u0430\u0433\u0438\u043D\u0430.",
+        errEmbedding: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C embedding \u043E\u0442 OpenAI",
+        errBatchEmbedding: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C batch embeddings \u043E\u0442 OpenAI",
+        errInvalidJson: "\u041F\u043E\u043B\u0443\u0447\u0435\u043D \u043D\u0435\u043A\u043E\u0440\u0440\u0435\u043A\u0442\u043D\u044B\u0439 JSON \u043E\u0442 OpenAI",
+        errChatCompletion: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043E\u0442\u0432\u0435\u0442 \u043E\u0442 OpenAI Chat Completion",
+        btnResetData: "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0432\u0441\u0435 \u0434\u0430\u043D\u043D\u044B\u0435",
+        // Language, summary length, misc (previously hardcoded)
+        languageName: "\u042F\u0437\u044B\u043A \u043F\u043B\u0430\u0433\u0438\u043D\u0430",
+        languageDesc: "\u042F\u0437\u044B\u043A \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430, \u0441\u0433\u0435\u043D\u0435\u0440\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u0437\u0430\u043C\u0435\u0442\u043E\u043A, \u0434\u0430\u0448\u0431\u043E\u0440\u0434\u043E\u0432 \u0438 \u0438\u043D\u0434\u0435\u043A\u0441\u043E\u0432. \xAB\u0410\u0432\u0442\u043E\xBB \u043E\u043F\u0440\u0435\u0434\u0435\u043B\u044F\u0435\u0442 \u044F\u0437\u044B\u043A \u043F\u043E \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u043C Obsidian. \u041D\u0430\u0437\u0432\u0430\u043D\u0438\u044F \u043A\u043E\u043C\u0430\u043D\u0434 \u043E\u0431\u043D\u043E\u0432\u044F\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430.",
+        languageAuto: "\u0410\u0432\u0442\u043E (\u044F\u0437\u044B\u043A Obsidian)",
+        summaryMaxName: "\u0414\u043B\u0438\u043D\u0430 \u043A\u0440\u0430\u0442\u043A\u043E\u0433\u043E \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u044F",
+        summaryMaxDesc: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u043E\u0435 \u043A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0439 \u0432 \u043A\u0440\u0430\u0442\u043A\u043E\u043C \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0438 \u0441\u043D\u0430 (AI-\u0440\u0435\u0437\u044E\u043C\u0435). \u041E\u0447\u0435\u043D\u044C \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435 \u0441\u043D\u044B \u0432\u0441\u0435\u0433\u0434\u0430 \u043F\u043E\u043B\u0443\u0447\u0430\u044E\u0442 \u043E\u0434\u043D\u043E \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435.",
+        errInvalidDate: "\u041D\u0435\u043A\u043E\u0440\u0440\u0435\u043A\u0442\u043D\u044B\u0439 \u0444\u043E\u0440\u043C\u0430\u0442 \u0434\u0430\u0442\u044B",
+        errTemplateExport: "\u041E\u0448\u0438\u0431\u043A\u0430 \u044D\u043A\u0441\u043F\u043E\u0440\u0442\u0430 \u0448\u0430\u0431\u043B\u043E\u043D\u0430: {msg}",
+        previewLabel: "\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440",
+        noSimilarDreams: "_\u041F\u043E\u043A\u0430 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E \u043F\u043E\u0445\u043E\u0436\u0438\u0445 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0445 \u0441\u043D\u043E\u0432._"
+      }
+    };
+  }
+});
+
 // src/api.ts
 var api_exports = {};
 __export(api_exports, {
@@ -40,7 +516,7 @@ __export(api_exports, {
 async function getOpenAiApiKey(app, settings) {
   let key = (settings.openaiApiKey || "").trim();
   if (!key) {
-    throw new Error("OpenAI API Key \u043D\u0435 \u0432\u043A\u0430\u0437\u0430\u043D\u043E! \u0412\u043A\u0430\u0436\u0456\u0442\u044C \u0439\u043E\u0433\u043E \u0443 \u043D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F\u0445 \u043F\u043B\u0430\u0433\u0456\u043D\u0430.");
+    throw new Error(t("errNoApiKey"));
   }
   if (key.startsWith("sk-")) {
     return key;
@@ -86,7 +562,7 @@ async function openAiRequest(url, apiKey, bodyObj) {
     method: "POST",
     headers,
     body: bodyString,
-    throwOnError: false
+    ...{ throwOnError: false }
   });
   return { status: res.status, text: res.text, json: res.json };
 }
@@ -104,7 +580,7 @@ async function getEmbedding(apiKey, model, text) {
   if (json && json.data && json.data.length > 0 && json.data[0].embedding) {
     return json.data[0].embedding;
   }
-  throw new Error("\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u043E\u0442\u0440\u0438\u043C\u0430\u0442\u0438 embedding \u0432\u0456\u0434 OpenAI");
+  throw new Error(t("errEmbedding"));
 }
 async function getBatchEmbeddings(apiKey, model, texts) {
   if (!texts || texts.length === 0) return [];
@@ -122,7 +598,7 @@ async function getBatchEmbeddings(apiKey, model, texts) {
     const sorted = [...json.data].sort((a, b) => a.index - b.index);
     return sorted.map((item) => item.embedding);
   }
-  throw new Error("\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u043E\u0442\u0440\u0438\u043C\u0430\u0442\u0438 batch embeddings \u0432\u0456\u0434 OpenAI");
+  throw new Error(t("errBatchEmbedding"));
 }
 async function requestChatCompletion(apiKey, model, systemPrompt, userPrompt) {
   const targetModel = (model || "gpt-5-mini").trim();
@@ -151,15 +627,16 @@ async function requestChatCompletion(apiKey, model, systemPrompt, userPrompt) {
     if (typeof parsed === "object" && parsed !== null) {
       return parsed;
     }
-    throw new Error("\u041E\u0442\u0440\u0438\u043C\u0430\u043D\u043E \u043D\u0435\u043A\u043E\u0440\u0435\u043A\u0442\u043D\u0438\u0439 JSON \u0432\u0456\u0434 OpenAI");
+    throw new Error(t("errInvalidJson"));
   }
-  throw new Error("\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u043E\u0442\u0440\u0438\u043C\u0430\u0442\u0438 \u0432\u0456\u0434\u043F\u043E\u0432\u0456\u0434\u044C \u0432\u0456\u0434 OpenAI Chat Completion");
+  throw new Error(t("errChatCompletion"));
 }
 var import_obsidian2;
 var init_api = __esm({
   "src/api.ts"() {
     "use strict";
     import_obsidian2 = require("obsidian");
+    init_i18n();
   }
 });
 
@@ -176,8 +653,11 @@ var DEFAULT_SETTINGS = {
   openaiApiKey: "",
   openaiModel: "gpt-5-mini",
   embeddingModel: "text-embedding-3-small",
+  language: "auto",
   dreamsFolder: "Dreams",
   templateFilePath: "Templates/Dream Template.md",
+  dateFormat: "YYYY/MM - MMMM/D.MM.YYYY dddd",
+  summaryMaxSentences: 2,
   similarityThreshold: 0.35,
   narrativeThreshold: 0.8,
   dreamSignMaxFrequency: 4,
@@ -193,235 +673,94 @@ var ENTITY_TYPES = [
   { field: "symbols", folder: "\u0421\u0438\u043C\u0432\u043E\u043B\u0438", entity_type: "symbol" },
   { field: "concepts", folder: "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438", entity_type: "concept" }
 ];
+var ENTITY_FOLDER_NAMES = {
+  uk: { characters: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456", places: "\u041C\u0456\u0441\u0446\u044F", objects: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u0438", emotions: "\u0415\u043C\u043E\u0446\u0456\u0457", symbols: "\u0421\u0438\u043C\u0432\u043E\u043B\u0438", concepts: "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438" },
+  ru: { characters: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0438", places: "\u041C\u0435\u0441\u0442\u0430", objects: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u044B", emotions: "\u042D\u043C\u043E\u0446\u0438\u0438", symbols: "\u0421\u0438\u043C\u0432\u043E\u043B\u044B", concepts: "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u044B" },
+  en: { characters: "Characters", places: "Places", objects: "Objects", emotions: "Emotions", symbols: "Symbols", concepts: "Concepts" }
+};
 
 // src/settings.ts
 var import_obsidian7 = require("obsidian");
 
 // src/embeddings.ts
 var import_obsidian3 = require("obsidian");
+init_i18n();
 
-// src/i18n.ts
-var import_obsidian = require("obsidian");
-function getLocale() {
-  try {
-    const win = window;
-    const getLangFn = win.getLanguage;
-    const obsLang = typeof getLangFn === "function" ? String(getLangFn()).toLowerCase() : "";
-    if (obsLang) {
-      if (obsLang.startsWith("uk") || obsLang.startsWith("ua")) {
-        return "uk";
-      }
-      return "en";
-    }
-    const momentLang = (import_obsidian.moment.locale() || "").toLowerCase();
-    if (momentLang.startsWith("uk") || momentLang.startsWith("ua")) {
-      return "uk";
-    }
-    if (typeof navigator !== "undefined" && navigator.language) {
-      const navLang = navigator.language.toLowerCase();
-      if (navLang.startsWith("uk") || navLang.startsWith("ua")) {
-        return "uk";
-      }
-    }
-  } catch {
-  }
-  return "en";
+// src/text.ts
+var AI_SECTION_HEADERS = ["# AI \u0430\u043D\u0430\u043B\u0456\u0437", "# AI \u0430\u043D\u0430\u043B\u0438\u0437", "# AI Analysis"];
+var DREAM_HEADER_TITLES = ["\u0421\u043E\u043D", "Dream"];
+var DREAM_PLACEHOLDERS = [
+  "\u0412\u0432\u0435\u0434\u0456\u0442\u044C \u0441\u044E\u0434\u0438 \u0441\u0432\u0456\u0439 \u0442\u0435\u043A\u0441\u0442 \u0441\u043D\u0443...",
+  "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0437\u0434\u0435\u0441\u044C \u0442\u0435\u043A\u0441\u0442 \u0441\u043D\u0430...",
+  "Enter your dream text here..."
+];
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
-var strings = {
-  uk: {
-    // Dashboard
-    dashboardFileName: "\u0414\u0430\u0448\u0431\u043E\u0440\u0434 \u0441\u043D\u0456\u0432.md",
-    dashboardTitle: "# \u0414\u0430\u0448\u0431\u043E\u0440\u0434 \u0441\u043D\u043E\u0432\u0438\u0434\u0456\u043D\u044C \u0442\u0430 \u0430\u043D\u0430\u043B\u0456\u0442\u0438\u043A\u0438",
-    dashboardCallout: "> [!INFO] \u0410\u043D\u0430\u043B\u0456\u0442\u0438\u043A\u0430 \u0442\u0430 \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430\n> \u0426\u0435\u0439 \u0434\u0430\u0448\u0431\u043E\u0440\u0434 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u043D\u043E \u0441\u0442\u0432\u043E\u0440\u0435\u043D\u043E \u043F\u043B\u0430\u0433\u0456\u043D\u043E\u043C **Dream Analyzer**. \u0412\u0456\u043D \u043C\u0456\u0441\u0442\u0438\u0442\u044C \u043A\u043B\u044E\u0447\u043E\u0432\u0456 Dataview-\u0437\u0430\u043F\u0438\u0442\u0438 \u0434\u043B\u044F \u0432\u0456\u0434\u0441\u0442\u0435\u0436\u0435\u043D\u043D\u044F \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0438 \u0441\u043D\u0456\u0432, \u043C\u0430\u0440\u043A\u0435\u0440\u0456\u0432 \u0443\u0441\u0432\u0456\u0434\u043E\u043C\u043B\u0435\u043D\u043E\u0441\u0442\u0456 (Dream Signs), \u0435\u043C\u043E\u0446\u0456\u0439\u043D\u043E\u0433\u043E \u0444\u043E\u043D\u0443 \u0442\u0430 \u0456\u0434\u0435\u0439 \u0434\u043B\u044F \u0442\u0432\u043E\u0440\u0447\u043E\u0441\u0442\u0456.",
-    dashboardSectionStats: "## \u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0449\u043E\u0434\u0435\u043D\u043D\u0438\u043A\u0430 \u0442\u0430 \u0443\u0441\u0432\u0456\u0434\u043E\u043C\u043B\u0435\u043D\u043E\u0441\u0442\u0456 (\u041E\u0421)",
-    dashboardSectionSigns: "## \u041C\u0430\u0440\u043A\u0435\u0440\u0438 \u0441\u043D\u0456\u0432 \u0434\u043B\u044F \u0443\u0441\u0432\u0456\u0434\u043E\u043C\u043B\u0435\u043D\u043D\u044F (Dream Signs)\n*\u041D\u0430\u0439\u0447\u0430\u0441\u0442\u0456\u0448\u0456 \u0441\u0438\u043C\u0432\u043E\u043B\u0438, \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456 \u0442\u0430 \u043C\u0456\u0441\u0446\u044F \u2014 \u0432\u0430\u0448\u0456 \u0442\u0440\u0438\u0433\u0435\u0440\u0438 \u0434\u043B\u044F \u043F\u0435\u0440\u0435\u0432\u0456\u0440\u043A\u0438 \u0440\u0435\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u0456 \u0443 \u0441\u043D\u0456.*",
-    dashboardSectionEmotions: "## \u0415\u043C\u043E\u0446\u0456\u0439\u043D\u0438\u0439 \u0444\u043E\u043D \u0442\u0430 \u043F\u0441\u0438\u0445\u043E\u043B\u043E\u0433\u0456\u0447\u043D\u0456 \u0441\u0442\u0430\u043D\u0438\n*\u0415\u043C\u043E\u0446\u0456\u0457 \u0442\u0430 \u0432\u043D\u0443\u0442\u0440\u0456\u0448\u043D\u0456 \u0441\u0442\u0430\u043D\u0438, \u044F\u043A\u0456 \u043D\u0430\u0439\u0447\u0430\u0441\u0442\u0456\u0448\u0435 \u0432\u0438\u043D\u0438\u043A\u0430\u044E\u0442\u044C \u0443 \u0441\u043D\u043E\u0432\u0438\u0434\u0456\u043D\u043D\u044F\u0445.*",
-    dashboardSectionCreative: "## \u0421\u0432\u0456\u0442 \u0441\u043D\u0456\u0432: \u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438 & \u0406\u0434\u0435\u0457 \u0434\u043B\u044F \u0442\u0432\u043E\u0440\u0447\u043E\u0441\u0442\u0456 \u0442\u0430 \u043A\u043D\u0438\u0433\n*\u0410\u0431\u0441\u0442\u0440\u0430\u043A\u0442\u043D\u0456 \u0456\u0434\u0435\u0457, \u0443\u043D\u0456\u043A\u0430\u043B\u044C\u043D\u0456 \u043B\u043E\u043A\u0430\u0446\u0456\u0457 \u0442\u0430 \u044F\u0441\u043A\u0440\u0430\u0432\u0456 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456 \u0437 \u043E\u043F\u0438\u0441\u043E\u043C.*",
-    dashboardSectionLucid: "## \u0423\u0441\u0432\u0456\u0434\u043E\u043C\u043B\u0435\u043D\u0456 \u0441\u043D\u043E\u0432\u0438\u0434\u0456\u043D\u043D\u044F (\u041E\u0421)\n*\u0416\u0443\u0440\u043D\u0430\u043B \u0432\u0430\u0448\u0438\u0445 \u0443\u0441\u043F\u0456\u0448\u043D\u0438\u0445 \u0443\u0441\u0432\u0456\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0445 \u0441\u043D\u0456\u0432.*",
-    dashboardSectionRecent: "## \u041E\u0441\u0442\u0430\u043D\u043D\u0456 \u0437\u0430\u043F\u0438\u0441\u0438 \u0449\u043E\u0434\u0435\u043D\u043D\u0438\u043A\u0430",
-    // Dataview notice
-    dataviewNotice: "\u0414\u043B\u044F \u0432\u0456\u0434\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u043D\u044F \u0456\u043D\u0442\u0435\u0440\u0430\u043A\u0442\u0438\u0432\u043D\u0438\u0445 \u0442\u0430\u0431\u043B\u0438\u0446\u044C \u0443 \u0414\u0430\u0448\u0431\u043E\u0440\u0434\u0456 \u0442\u0430 \u0406\u043D\u0434\u0435\u043A\u0441\u0430\u0445 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u043E\u0432\u0430\u043D\u043E \u0432\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0438 \u043F\u043B\u0430\u0433\u0456\u043D Dataview.",
-    // Ribbon & Commands
-    ribbonAnalyze: "\u0410\u043D\u0430\u043B\u0456\u0437\u0443\u0432\u0430\u0442\u0438 \u0441\u043E\u043D (Dream Analyzer)",
-    ribbonCreateDream: "\u0421\u0442\u0432\u043E\u0440\u0438\u0442\u0438 \u0441\u043E\u043D \u043D\u0430 \u0441\u044C\u043E\u0433\u043E\u0434\u043D\u0456",
-    cmdAnalyze: "\u0410\u043D\u0430\u043B\u0456\u0437\u0443\u0432\u0430\u0442\u0438 \u0430\u043A\u0442\u0438\u0432\u043D\u0438\u0439 \u0441\u043E\u043D",
-    cmdCreateDream: "\u0421\u0442\u0432\u043E\u0440\u0438\u0442\u0438 \u0441\u043E\u043D \u043D\u0430 \u0441\u044C\u043E\u0433\u043E\u0434\u043D\u0456",
-    cmdCreateCustomDateDream: "\u0421\u0442\u0432\u043E\u0440\u0438\u0442\u0438 \u0441\u043E\u043D \u0437\u0430 \u043E\u0431\u0440\u0430\u043D\u0443 \u0434\u0430\u0442\u0443...",
-    cmdRebuildEmbeddings: "\u041E\u043D\u043E\u0432\u0438\u0442\u0438 \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0438 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439",
-    cmdResetAllData: "\u0421\u043A\u0438\u043D\u0443\u0442\u0438 \u0432\u0441\u0456 \u043F\u0440\u043E\u0430\u043D\u0430\u043B\u0456\u0437\u043E\u0432\u0430\u043D\u0456 \u0434\u0430\u043D\u0456 \u0442\u0430 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0456...",
-    contextMenuAnalyze: "\u0410\u043D\u0430\u043B\u0456\u0437\u0443\u0432\u0430\u0442\u0438 \u0441\u043E\u043D",
-    // Date Modal
-    dateModalTitle: "\u041E\u0431\u0435\u0440\u0456\u0442\u044C \u0434\u0430\u0442\u0443 \u0441\u043D\u0443",
-    dateModalLabel: "\u0414\u0430\u0442\u0430 \u0441\u043D\u0443",
-    dateModalButton: "\u0421\u0442\u0432\u043E\u0440\u0438\u0442\u0438 / \u0412\u0456\u0434\u043A\u0440\u0438\u0442\u0438 \u0441\u043E\u043D",
-    // Reset Modal & Settings
-    resetModalTitle: "\u041E\u0447\u0438\u0449\u0435\u043D\u043D\u044F \u0432\u0441\u0456\u0445 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u0438\u0445 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439 \u0442\u0430 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u043E\u0457 \u0431\u0430\u0437\u0438",
-    resetModalDesc: "\u0426\u0435 \u0432\u0438\u0434\u0430\u043B\u0438\u0442\u044C \u0443\u0441\u0456 \u043D\u043E\u0442\u0430\u0442\u043A\u0438 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439, \u043E\u0431\u043D\u0443\u043B\u0438\u0442\u044C \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0456 \u0431\u0430\u0437\u0438 (embeddings.json) \u0442\u0430 \u0441\u043A\u0438\u043D\u0435 \u043F\u0440\u043E\u0430\u043D\u0430\u043B\u0456\u0437\u043E\u0432\u0430\u043D\u0438\u0439 AI-\u0432\u043C\u0456\u0441\u0442 \u0443\u0441\u0456\u0445 \u0441\u043D\u0456\u0432 \u0434\u043E \u043F\u043E\u0447\u0430\u0442\u043A\u043E\u0432\u043E\u0433\u043E \u0441\u0442\u0430\u043D\u0443. \u0422\u0435\u043A\u0441\u0442\u0438 \u0441\u0430\u043C\u0438\u0445 \u0441\u043D\u0456\u0432 \u0437\u0430\u043B\u0438\u0448\u0430\u0442\u044C\u0441\u044F \u043D\u0435\u0434\u043E\u0442\u043E\u0440\u043A\u0430\u043D\u0438\u043C\u0438.",
-    resetModalConfirmButton: "\u0421\u043A\u0438\u043D\u0443\u0442\u0438 \u0432\u0441\u0435",
-    resetModalCancelButton: "\u0421\u043A\u0430\u0441\u0443\u0432\u0430\u0442\u0438",
-    resetSuccess: "\u0421\u043A\u0438\u043D\u0443\u0442\u043E \u0441\u043D\u0456\u0432: {dreams}, \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E \u0444\u0430\u0439\u043B\u0456\u0432 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439: {entities}.",
-    // Notices & Alerts
-    openDreamNoteFirst: "\u0411\u0443\u0434\u044C \u043B\u0430\u0441\u043A\u0430, \u0432\u0456\u0434\u043A\u0440\u0438\u0439\u0442\u0435 \u043D\u043E\u0442\u0430\u0442\u043A\u0443 \u0441\u043D\u0443",
-    dreamAlreadyExists: "\u041D\u043E\u0442\u0430\u0442\u043A\u0430 \u0441\u043D\u0443 \u043D\u0430 \u0446\u044E \u0434\u0430\u0442\u0443 \u0432\u0436\u0435 \u0456\u0441\u043D\u0443\u0454",
-    dreamCreated: "\u0421\u0442\u0432\u043E\u0440\u0435\u043D\u043E \u043D\u043E\u0442\u0430\u0442\u043A\u0443 \u0441\u043D\u0443",
-    templateExportSuccess: "\u0428\u0430\u0431\u043B\u043E\u043D \u0434\u043B\u044F Templater \u0443\u0441\u043F\u0456\u0448\u043D\u043E \u0435\u043A\u0441\u043F\u043E\u0440\u0442\u043E\u0432\u0430\u043D\u043E \u0432 {path}",
-    noDreamNoteOpen: "\u041D\u0435\u043C\u0430\u0454 \u0432\u0456\u0434\u043A\u0440\u0438\u0442\u043E\u0457 \u043D\u043E\u0442\u0430\u0442\u043A\u0438 \u0441\u043D\u0443",
-    dreamTextTooShort: "\u0422\u0435\u043A\u0441\u0442 \u0441\u043D\u0443 \u0437\u0430\u043D\u0430\u0434\u0442\u043E \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0439 \u0430\u0431\u043E \u0432\u0456\u0434\u0441\u0443\u0442\u043D\u0456\u0439! \u0417\u0430\u043F\u043E\u0432\u043D\u0456\u0442\u044C \u043E\u043F\u0438\u0441 \u0441\u043D\u0443 \u0443 \u043D\u043E\u0442\u0430\u0442\u0446\u0456.",
-    rebuildStarted: "\u0420\u043E\u0437\u043F\u043E\u0447\u0430\u0442\u043E \u043F\u0430\u043A\u0435\u0442\u043D\u0435 \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0456\u0432...",
-    rebuildSuccess: "\u041E\u043D\u043E\u0432\u043B\u0435\u043D\u043E \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0438 \u0434\u043B\u044F {count} \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439!",
-    rebuildError: "\u041F\u043E\u043C\u0438\u043B\u043A\u0430 \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0456\u0432: {msg}",
-    dreamAnalyzedSuccess: "\u0421\u043E\u043D \u0443\u0441\u043F\u0456\u0448\u043D\u043E \u043F\u0440\u043E\u0430\u043D\u0430\u043B\u0456\u0437\u043E\u0432\u0430\u043D\u043E \u0437\u0430 {sec}\u0441!",
-    connDreamSigns: "\u0421\u043F\u0456\u043B\u044C\u043D\u0456 Dream Signs",
-    connEmotions: "\u0415\u043C\u043E\u0446\u0456\u0439\u043D\u0438\u0439 \u0440\u0435\u0437\u043E\u043D\u0430\u043D\u0441",
-    connNarrative: "\u0421\u044E\u0436\u0435\u0442\u043D\u0430 \u0441\u0445\u043E\u0436\u0456\u0441\u0442\u044C",
-    // Progress Steps
-    step1VectorGen: "\u0413\u0435\u043D\u0435\u0440\u0430\u0446\u0456\u044F \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0438\u0445 \u0434\u0430\u043D\u0438\u0445 \u0441\u043D\u0443...",
-    step2SearchEntities: "\u041F\u043E\u0448\u0443\u043A \u0441\u0445\u043E\u0436\u0438\u0445 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439...",
-    step3OpenAiReq: "\u0417\u0430\u043F\u0438\u0442 \u0434\u043E OpenAI ({model})...",
-    step4CreateEntities: "\u0421\u0442\u0432\u043E\u0440\u0435\u043D\u043D\u044F \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439 \u0442\u0430 \u0440\u043E\u0437\u0440\u0430\u0445\u0443\u043D\u043E\u043A \u0437\u0432'\u044F\u0437\u043A\u0456\u0432...",
-    step5BatchUpdate: "\u041F\u0430\u043A\u0435\u0442\u043D\u0435 \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0438\u0445 \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0456\u0432...",
-    // Settings Tab
-    settingsTitle: "\u041D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F \u0430\u043D\u0430\u043B\u0456\u0437\u0430\u0442\u043E\u0440\u0430 \u0441\u043D\u0456\u0432 (Dream Analyzer)",
-    sectionOpenAi: "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u0438 OpenAI API",
-    apiKeyName: "OpenAI API Key",
-    apiKeyDesc: "\u0412\u0432\u0435\u0434\u0456\u0442\u044C \u0441\u0432\u0456\u0439 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0438\u0439 API \u043A\u043B\u044E\u0447 OpenAI (\u0430\u0431\u043E \u0437\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044C \u0439\u043E\u0433\u043E \u0432 Obsidian SecretStorage). \u041A\u043B\u044E\u0447 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454\u0442\u044C\u0441\u044F \u043D\u0430\u0434\u0456\u0439\u043D\u043E.",
-    selectSecretStorageKey: "-- \u041E\u0431\u0440\u0430\u0442\u0438 \u043A\u043B\u044E\u0447 \u0456\u0437 SecretStorage --",
-    apiKeyPlaceholder: "sk-... \u0430\u0431\u043E \u0456\u043C'\u044F \u0441\u0435\u043A\u0440\u0435\u0442\u0443 \u0437 SecretStorage",
-    modelName: "\u041C\u043E\u0434\u0435\u043B\u044C \u0430\u043D\u0430\u043B\u0456\u0437\u0443 \u0441\u043D\u0456\u0432",
-    modelDesc: "\u041C\u043E\u0434\u0435\u043B\u044C OpenAI GPT \u0434\u043B\u044F \u0430\u043D\u0430\u043B\u0456\u0437\u0443 \u0442\u0435\u043A\u0441\u0443 \u0441\u043D\u0456\u0432 \u0442\u0430 \u0432\u0438\u043B\u0443\u0447\u0435\u043D\u043D\u044F \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439.",
-    embeddingModelName: "\u041C\u043E\u0434\u0435\u043B\u044C \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0438\u0445 \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0456\u0432",
-    embeddingModelDesc: "\u041C\u043E\u0434\u0435\u043B\u044C \u0434\u043B\u044F \u0440\u043E\u0437\u0440\u0430\u0445\u0443\u043D\u043A\u0443 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u043E\u0457 \u0441\u0445\u043E\u0436\u043E\u0441\u0442\u0456 \u043C\u0456\u0436 \u0441\u043D\u0430\u043C\u0438 \u0442\u0430 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u044F\u043C\u0438.",
-    sectionFolders: "\u041F\u0430\u043F\u043A\u0438 \u0442\u0430 \u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u0438",
-    dreamsFolderName: "\u041F\u0430\u043F\u043A\u0430 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u043D\u043D\u044F \u0441\u043D\u0456\u0432 \u0442\u0430 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439",
-    dreamsFolderDesc: "\u0411\u0430\u0437\u043E\u0432\u0430 \u043F\u0430\u043F\u043A\u0430 \u0443 \u0432\u0430\u0443\u043B\u044C\u0442\u0456 \u0434\u043B\u044F \u0441\u043D\u0456\u0432, \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439 \u0442\u0430 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0438\u0445 \u0431\u0430\u0437.",
-    templatePathName: "\u0428\u043B\u044F\u0445 \u0434\u043E \u0448\u0430\u0431\u043B\u043E\u043D\u0443 Templater",
-    templatePathDesc: "\u0428\u043B\u044F\u0445 \u0434\u043B\u044F \u0435\u043A\u0441\u043F\u043E\u0440\u0442\u0443 \u0448\u0430\u0431\u043B\u043E\u043D\u0443, \u0441\u0443\u043C\u0456\u0441\u043D\u043E\u0433\u043E \u0437 Templater / Calendar.",
-    btnExportTemplate: "\u0415\u043A\u0441\u043F\u043E\u0440\u0442\u0443\u0432\u0430\u0442\u0438 \u0448\u0430\u0431\u043B\u043E\u043D \u0434\u043B\u044F Templater",
-    sectionSimilarity: "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u0438 \u0441\u0445\u043E\u0436\u043E\u0441\u0442\u0456 \u0442\u0430 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432",
-    thresholdName: "\u041F\u043E\u0440\u0456\u0433 \u0441\u0445\u043E\u0436\u043E\u0441\u0442\u0456 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439 (\u0441\u0442\u0430\u0440\u0438\u0439)",
-    thresholdDesc: "\u041C\u0456\u043D\u0456\u043C\u0430\u043B\u044C\u043D\u0438\u0439 \u043A\u043E\u0441\u0438\u043D\u0443\u0441\u043D\u0438\u0439 \u043A\u043E\u0435\u0444\u0456\u0446\u0456\u0454\u043D\u0442 \u0434\u043B\u044F \u043F\u0456\u0434\u0442\u044F\u0433\u0443\u0432\u0430\u043D\u043D\u044F \u0441\u0445\u043E\u0436\u0438\u0445 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439 (Deprecated).",
-    narrativeThresholdName: "\u041F\u043E\u0440\u0456\u0433 \u0441\u044E\u0436\u0435\u0442\u043D\u043E\u0457 \u0441\u0445\u043E\u0436\u043E\u0441\u0442\u0456 (Narrative)",
-    narrativeThresholdDesc: "\u041C\u0456\u043D\u0456\u043C\u0430\u043B\u044C\u043D\u0430 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0430 \u0441\u0445\u043E\u0436\u0456\u0441\u0442\u044C (vecSim) \u0434\u043B\u044F \u0437\u0432'\u044F\u0437\u043A\u0443 \u0441\u043D\u0456\u0432 \u0437\u0430 \u0441\u044E\u0436\u0435\u0442\u043E\u043C/\u0430\u0442\u043C\u043E\u0441\u0444\u0435\u0440\u043E\u044E (0.0 - 1.0).",
-    dreamSignFreqName: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430 \u0447\u0430\u0441\u0442\u043E\u0442\u0430 Dream Sign",
-    dreamSignFreqDesc: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044C \u0441\u043D\u0456\u0432, \u0443 \u044F\u043A\u0438\u0445 \u043C\u043E\u0436\u0435 \u0437'\u044F\u0432\u043B\u044F\u0442\u0438\u0441\u044F \u043E\u0431'\u0454\u043A\u0442/\u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436, \u0449\u043E\u0431 \u0432\u0432\u0430\u0436\u0430\u0442\u0438\u0441\u044F \u0443\u043D\u0456\u043A\u0430\u043B\u044C\u043D\u0438\u043C \u0437\u0432'\u044F\u0437\u043A\u043E\u043C.",
-    emotionFreqName: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430 \u0447\u0430\u0441\u0442\u043E\u0442\u0430 \u0435\u043C\u043E\u0446\u0456\u0457",
-    emotionFreqDesc: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044C \u0441\u043D\u0456\u0432, \u0443 \u044F\u043A\u0438\u0445 \u043C\u043E\u0436\u0435 \u0437\u0443\u0441\u0442\u0440\u0456\u0447\u0430\u0442\u0438\u0441\u044F \u0435\u043C\u043E\u0446\u0456\u044F, \u0449\u043E\u0431 \u0441\u0442\u0432\u043E\u0440\u0438\u0442\u0438 \u0435\u043C\u043E\u0446\u0456\u0439\u043D\u0438\u0439 \u0437\u0432'\u044F\u0437\u043E\u043A.",
-    limitName: "\u041B\u0456\u043C\u0456\u0442 \u0441\u0445\u043E\u0436\u0438\u0445 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439",
-    limitDesc: "\u041C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u0430 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044C \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439, \u044F\u043A\u0456 \u043F\u0435\u0440\u0435\u0434\u0430\u044E\u0442\u044C\u0441\u044F \u0443 \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442\u0456 \u0434\u043E OpenAI.",
-    autoUpdateName: "\u0410\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u043D\u043E \u043E\u043D\u043E\u0432\u043B\u044E\u0432\u0430\u0442\u0438 \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0438",
-    autoUpdateDesc: "\u0410\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u043D\u043E \u0440\u043E\u0437\u0440\u0430\u0445\u043E\u0432\u0443\u0432\u0430\u0442\u0438 \u0442\u0430 \u043E\u043D\u043E\u0432\u043B\u044E\u0432\u0430\u0442\u0438 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0456 \u0434\u0430\u043D\u0456 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439 \u043F\u0456\u0441\u043B\u044F \u0430\u043D\u0430\u043B\u0456\u0437\u0443 \u0441\u043D\u0443.",
-    sectionMaintenance: "\u041E\u0431\u0441\u043B\u0443\u0433\u043E\u0432\u0443\u0432\u0430\u043D\u043D\u044F \u0442\u0430 \u0421\u043A\u0438\u0434\u0430\u043D\u043D\u044F",
-    btnRebuildEmbeddings: "\u041E\u043D\u043E\u0432\u0438\u0442\u0438 \u0432\u0441\u0456 \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0438 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439",
-    resetBlockTitle: "\u0421\u043A\u0438\u0434\u0430\u043D\u043D\u044F \u0430\u043D\u0430\u043B\u0456\u0442\u0438\u0447\u043D\u0438\u0445 \u0434\u0430\u043D\u0438\u0445",
-    resetBlockDesc: "\u0412\u0438\u0434\u0430\u043B\u0438\u0442\u0438 \u0432\u0441\u0456 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0456, \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u0456 \u0434\u0430\u0442\u0438 \u0442\u0430 \u043F\u043E\u0432\u0435\u0440\u043D\u0443\u0442\u0438 \u043F\u043E\u0447\u0430\u0442\u043A\u043E\u0432\u0438\u0439 AI-\u0441\u0442\u0430\u043D \u0441\u043D\u0456\u0432",
-    btnResetData: "\u0421\u043A\u0438\u043D\u0443\u0442\u0438 \u0432\u0441\u0456 \u0434\u0430\u043D\u0456"
-  },
-  en: {
-    // Dashboard
-    dashboardFileName: "Dream Dashboard.md",
-    dashboardTitle: "# Dreams Analytics & Dashboard",
-    dashboardCallout: "> [!INFO] Analytics & Statistics\n> This dashboard was automatically generated by **Dream Analyzer**. It contains Dataview queries for tracking dream statistics, Dream Signs, emotional background, and creative ideas.",
-    dashboardSectionStats: "## Journal & Lucidity Statistics (LD)",
-    dashboardSectionSigns: "## Dream Signs for Lucidity\n*Most frequent symbols, characters, and places \u2014 your reality check triggers.*",
-    dashboardSectionEmotions: "## Emotional Background & Psychological States\n*Most frequent emotions and internal states in your dreams.*",
-    dashboardSectionCreative: "## Dream World: Concepts & Creative Ideas\n*Abstract ideas, unique locations, and vivid characters with descriptions.*",
-    dashboardSectionLucid: "## Lucid Dreams (LD)\n*Journal of your successful lucid dreams.*",
-    dashboardSectionRecent: "## Recent Journal Entries",
-    // Dataview notice
-    dataviewNotice: "It is recommended to install the Dataview plugin to render interactive tables in Dashboard and Indexes.",
-    // Ribbon & Commands
-    ribbonAnalyze: "Analyze Dream (Dream Analyzer)",
-    ribbonCreateDream: "Create Today's Dream",
-    cmdAnalyze: "Analyze Active Dream Note",
-    cmdCreateDream: "Create Today's Dream Note",
-    cmdCreateCustomDateDream: "Create Dream Note for Selected Date...",
-    cmdRebuildEmbeddings: "Rebuild Entity Embeddings",
-    cmdResetAllData: "Reset All Analysis Data & Entities...",
-    contextMenuAnalyze: "Analyze Dream",
-    // Date Modal
-    dateModalTitle: "Select Dream Date",
-    dateModalLabel: "Dream Date",
-    dateModalButton: "Create / Open Dream",
-    // Reset Modal & Settings
-    resetModalTitle: "Reset All Entities & Embeddings Database",
-    resetModalDesc: "This will delete all entity notes, clear vector databases (embeddings.json), and reset analyzed AI content in all dreams. Your original dream texts will remain untouched.",
-    resetModalConfirmButton: "Reset Everything",
-    resetModalCancelButton: "Cancel",
-    resetSuccess: "Reset dreams: {dreams}, deleted entity files: {entities}.",
-    // Notices & Alerts
-    openDreamNoteFirst: "Please open a dream note first",
-    dreamAlreadyExists: "A dream note for this date already exists",
-    dreamCreated: "Created dream note",
-    templateExportSuccess: "Templater template exported to {path}",
-    noDreamNoteOpen: "No open dream note",
-    dreamTextTooShort: "Dream text is too short or missing! Please fill in the dream description in the note.",
-    rebuildStarted: "Started batch updating embeddings...",
-    rebuildSuccess: "Updated embeddings for {count} entities!",
-    rebuildError: "Error updating embeddings: {msg}",
-    dreamAnalyzedSuccess: "Dream successfully analyzed in {sec}s!",
-    connDreamSigns: "Shared Dream Signs",
-    connEmotions: "Emotional Resonance",
-    connNarrative: "Narrative similarity",
-    // Progress Steps
-    step1VectorGen: "Generating dream vector embeddings...",
-    step2SearchEntities: "Searching for similar entities...",
-    step3OpenAiReq: "Requesting OpenAI ({model})...",
-    step4CreateEntities: "Creating entities and calculating connections...",
-    step5BatchUpdate: "Batch updating vector embeddings...",
-    // Settings Tab
-    settingsTitle: "Dream Analyzer Settings",
-    sectionOpenAi: "OpenAI API Parameters",
-    apiKeyName: "OpenAI API Key",
-    apiKeyDesc: "Enter your personal OpenAI API Key (or store it in Obsidian SecretStorage). Key is kept secure.",
-    selectSecretStorageKey: "-- Select key from SecretStorage --",
-    apiKeyPlaceholder: "sk-... or secret name from SecretStorage",
-    modelName: "Dream Analysis Model",
-    modelDesc: "OpenAI GPT model for analyzing dream texts and extracting entities.",
-    embeddingModelName: "Vector Embedding Model",
-    embeddingModelDesc: "Model for calculating vector similarity between dreams and entities.",
-    sectionFolders: "Folders & Structure",
-    dreamsFolderName: "Dreams & Entities Storage Folder",
-    dreamsFolderDesc: "Base folder in vault for dreams, entities, and vector databases.",
-    templatePathName: "Templater Template Path",
-    templatePathDesc: "Path for exporting Templater / Calendar compatible template.",
-    btnExportTemplate: "Export Templater Template",
-    sectionSimilarity: "Similarity & Connection Parameters",
-    thresholdName: "Entity Similarity Threshold (old)",
-    thresholdDesc: "Minimum cosine similarity score for matching existing entities (Deprecated).",
-    narrativeThresholdName: "Narrative Similarity Threshold",
-    narrativeThresholdDesc: "Minimum vector similarity (vecSim) to connect dreams by plot/atmosphere (0.0 - 1.0).",
-    dreamSignFreqName: "Max Dream Sign Frequency",
-    dreamSignFreqDesc: "Maximum number of dreams an object/character can appear in to be considered a unique connection.",
-    emotionFreqName: "Max Emotion Frequency",
-    emotionFreqDesc: "Maximum number of dreams an emotion can appear in to create an emotional connection.",
-    limitName: "Similar Entities Limit",
-    limitDesc: "Maximum number of existing entities provided in context to OpenAI.",
-    autoUpdateName: "Auto Update Embeddings",
-    autoUpdateDesc: "Automatically calculate and update vector embeddings after dream analysis.",
-    sectionMaintenance: "Maintenance & Reset",
-    btnRebuildEmbeddings: "Rebuild All Entity Embeddings",
-    resetBlockTitle: "Reset Analytics Data",
-    resetBlockDesc: "Delete all entities, reset timestamps, and return dreams to initial AI state",
-    btnResetData: "Reset All Data"
+function findAiSectionIndex(body) {
+  let best = -1;
+  for (const header of AI_SECTION_HEADERS) {
+    const idx = body.indexOf(header);
+    if (idx !== -1 && (best === -1 || idx < best)) best = idx;
   }
-};
-function t(key, vars) {
-  const lang = getLocale();
-  const dict = strings[lang] || strings["en"];
-  let str = dict[key] || strings["en"][key] || key;
-  if (vars) {
-    for (const [k, v] of Object.entries(vars)) {
-      str = str.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
+  return best;
+}
+function replaceAiSection(content, aiText) {
+  const idx = findAiSectionIndex(content);
+  const block = aiText.trim();
+  if (idx === -1) return `${content}
+
+${block}`;
+  return content.slice(0, idx) + block;
+}
+function stripAiSection(content) {
+  const idx = findAiSectionIndex(content);
+  if (idx === -1) return content;
+  return content.slice(0, idx).trim();
+}
+function extractDreamTextOnly(fullFileContent) {
+  let body = fullFileContent;
+  if (body.startsWith("---")) {
+    const endIdx = body.indexOf("---", 3);
+    if (endIdx !== -1) {
+      body = body.slice(endIdx + 3);
     }
   }
-  return str;
-}
-function tList(key) {
-  const lang = getLocale();
-  if (lang === "uk") {
-    return key === "months" ? ["01 - \u0441\u0456\u0447\u0435\u043D\u044C", "02 - \u043B\u044E\u0442\u0438\u0439", "03 - \u0431\u0435\u0440\u0435\u0437\u0435\u043D\u044C", "04 - \u043A\u0432\u0456\u0442\u0435\u043D\u044C", "05 - \u0442\u0440\u0430\u0432\u0435\u043D\u044C", "06 - \u0447\u0435\u0440\u0432\u0435\u043D\u044C", "07 - \u043B\u0438\u043F\u0435\u043D\u044C", "08 - \u0441\u0435\u0440\u043F\u0435\u043D\u044C", "09 - \u0432\u0435\u0440\u0435\u0441\u0435\u043D\u044C", "10 - \u0436\u043E\u0432\u0442\u0435\u043D\u044C", "11 - \u043B\u0438\u0441\u0442\u043E\u043F\u0430\u0434", "12 - \u0433\u0440\u0443\u0434\u0435\u043D\u044C"] : ["\u043D\u0435\u0434\u0456\u043B\u044F", "\u043F\u043E\u043D\u0435\u0434\u0456\u043B\u043E\u043A", "\u0432\u0456\u0432\u0442\u043E\u0440\u043E\u043A", "\u0441\u0435\u0440\u0435\u0434\u0430", "\u0447\u0435\u0442\u0432\u0435\u0440", "\u043F\u2019\u044F\u0442\u043D\u0438\u0446\u044F", "\u0441\u0443\u0431\u043E\u0442\u0430"];
+  const aiIdx = findAiSectionIndex(body);
+  if (aiIdx !== -1) {
+    body = body.slice(0, aiIdx);
   }
-  return key === "months" ? ["01 - January", "02 - February", "03 - March", "04 - April", "05 - May", "06 - June", "07 - July", "08 - August", "09 - September", "10 - October", "11 - November", "12 - December"] : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  for (const title of DREAM_HEADER_TITLES) {
+    body = body.replace(new RegExp(`^#\\s*${escapeRegExp(title)}\\s*$`, "gm"), "");
+  }
+  for (const placeholder of DREAM_PLACEHOLDERS) {
+    body = body.replace(new RegExp(`>\\s*${escapeRegExp(placeholder)}`, "gi"), "");
+  }
+  body = body.replace(/^>\s?/gm, "");
+  return body.trim();
+}
+function limitSentences(text, max) {
+  const trimmed = (text || "").trim();
+  if (!trimmed || !Number.isFinite(max) || max < 1) return trimmed;
+  const limit = Math.floor(max);
+  let count = 0;
+  let i = 0;
+  while (i < trimmed.length) {
+    const ch = trimmed[i];
+    if (ch === "." || ch === "!" || ch === "?" || ch === "\u2026") {
+      let j = i + 1;
+      while (j < trimmed.length && ".!?\u2026".includes(trimmed[j])) j++;
+      while (j < trimmed.length && `"'\xBB\u201D)]`.includes(trimmed[j])) j++;
+      if (j >= trimmed.length || /\s/.test(trimmed[j])) {
+        count++;
+        if (count >= limit) return trimmed.slice(0, j).trim();
+      }
+      i = j;
+      continue;
+    }
+    i++;
+  }
+  return trimmed;
 }
 
 // src/embeddings.ts
@@ -445,27 +784,22 @@ function getFolderMarkdownFiles(app, folderPath) {
   });
   return result;
 }
-function getDreamsSubfolder(app, settings) {
+var DREAMS_SUBFOLDER_NAMES = { uk: "\u0421\u043D\u0438", ru: "\u0421\u043D\u044B", en: "Dreams" };
+var ENTITIES_SUBFOLDER_NAMES = { uk: "\u0421\u0443\u0442\u043D\u043E\u0441\u0442\u0456", ru: "\u0421\u0443\u0449\u043D\u043E\u0441\u0442\u0438", en: "Entities" };
+function resolveSubfolder(app, settings, names) {
   const rawFolder = settings && typeof settings.dreamsFolder === "string" ? settings.dreamsFolder : "Dreams";
   const dreamsBase = rawFolder.trim().replace(/\/$/, "") || "Dreams";
   if (app && app.vault) {
-    if (app.vault.getAbstractFileByPath(`${dreamsBase}/\u0421\u043D\u0438`)) return `${dreamsBase}/\u0421\u043D\u0438`;
-    if (app.vault.getAbstractFileByPath(`${dreamsBase}/Dreams`)) return `${dreamsBase}/Dreams`;
+    const existing = [names.uk, names.ru, names.en].find((n) => app.vault.getAbstractFileByPath(`${dreamsBase}/${n}`));
+    if (existing) return `${dreamsBase}/${existing}`;
   }
-  const lang = getLocale();
-  const subfolder = lang === "uk" ? "\u0421\u043D\u0438" : "Dreams";
-  return `${dreamsBase}/${subfolder}`;
+  return `${dreamsBase}/${names[getLocale()]}`;
+}
+function getDreamsSubfolder(app, settings) {
+  return resolveSubfolder(app, settings, DREAMS_SUBFOLDER_NAMES);
 }
 function getEntitiesSubfolder(app, settings) {
-  const rawFolder = settings && typeof settings.dreamsFolder === "string" ? settings.dreamsFolder : "Dreams";
-  const dreamsBase = rawFolder.trim().replace(/\/$/, "") || "Dreams";
-  if (app && app.vault) {
-    if (app.vault.getAbstractFileByPath(`${dreamsBase}/\u0421\u0443\u0442\u043D\u043E\u0441\u0442\u0456`)) return `${dreamsBase}/\u0421\u0443\u0442\u043D\u043E\u0441\u0442\u0456`;
-    if (app.vault.getAbstractFileByPath(`${dreamsBase}/Entities`)) return `${dreamsBase}/Entities`;
-  }
-  const lang = getLocale();
-  const subfolder = lang === "uk" ? "\u0421\u0443\u0442\u043D\u043E\u0441\u0442\u0456" : "Entities";
-  return `${dreamsBase}/${subfolder}`;
+  return resolveSubfolder(app, settings, ENTITIES_SUBFOLDER_NAMES);
 }
 function getDreamsBase(settings) {
   const rawFolder = settings && typeof settings.dreamsFolder === "string" ? settings.dreamsFolder : "Dreams";
@@ -687,7 +1021,9 @@ async function syncUnindexedDreams(app, apiKey, settings) {
     }
     if (!apiKey) continue;
     try {
-      const dreamContent = await app.vault.read(file);
+      const rawContent = await app.vault.read(file);
+      const dreamContent = extractDreamTextOnly(rawContent);
+      if (!dreamContent || dreamContent.length < 10) continue;
       const vector = await getEmbeddingFn(apiKey, settings && settings.embeddingModel || "text-embedding-3-small", dreamContent);
       const dateStr = fm.date || file.basename;
       const allEntities = [];
@@ -802,8 +1138,7 @@ async function analyzeDreamConnections(app, apiKey, settings, currentDreamFile, 
   return results.slice(0, 10);
 }
 function formatDreamConnectionsMarkdown(connections) {
-  const lang = getLocale();
-  const noResultsStr = lang === "uk" ? "_\u041F\u043E\u043A\u0438 \u0449\u043E \u043D\u0435 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u043E \u0441\u0445\u043E\u0436\u0438\u0445 \u043F\u043E\u043F\u0435\u0440\u0435\u0434\u043D\u0456\u0445 \u0441\u043D\u0456\u0432._" : "_No similar previous dreams found yet._";
+  const noResultsStr = t("noSimilarDreams");
   if (connections.length === 0) {
     return noResultsStr;
   }
@@ -831,14 +1166,63 @@ function formatDreamConnectionsMarkdown(connections) {
 
 // src/dreamCreator.ts
 var import_obsidian4 = require("obsidian");
+init_i18n();
+
+// src/helpers.ts
+var DREAM_TAG_WORDS = ["dream", "\u0441\u043E\u043D", "\u0441\u043D\u044B"];
+function inlineTagMatches(rawTag) {
+  const tag = rawTag.toLowerCase().replace(/^#/, "");
+  return DREAM_TAG_WORDS.some((w) => tag === w || tag.startsWith(`${w}/`));
+}
+function isDreamNote(cache) {
+  const fm = cache?.frontmatter;
+  if (fm?.type === "dream") return true;
+  if (fm?.tags) {
+    const tags = Array.isArray(fm.tags) ? fm.tags : [fm.tags];
+    if (tags.some((tag) => {
+      const s = String(tag).toLowerCase();
+      return DREAM_TAG_WORDS.some((w) => s.includes(w));
+    })) return true;
+  }
+  return Boolean(cache?.tags?.some((t2) => inlineTagMatches(t2.tag)));
+}
+function resolveUniqueDreamPath(exists, dreamsFolder, formattedPath) {
+  let filePath = `${dreamsFolder}/${formattedPath}.md`;
+  let counter = 2;
+  while (exists(filePath)) {
+    filePath = `${dreamsFolder}/${formattedPath} - ${counter}.md`;
+    counter++;
+  }
+  return filePath;
+}
+var MIN_SUMMARY_SENTENCES = 1;
+var MAX_SUMMARY_SENTENCES = 5;
+function clampSummarySentences(value) {
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n)) return 2;
+  return Math.min(MAX_SUMMARY_SENTENCES, Math.max(MIN_SUMMARY_SENTENCES, Math.floor(n)));
+}
+function buildSummaryInstruction(dreamText, maxSentences) {
+  const wordCount = dreamText.trim().split(/\s+/).filter(Boolean).length;
+  const max = wordCount < 60 ? 1 : clampSummarySentences(maxSentences);
+  const count = max === 1 ? "exactly 1 sentence" : `1 to ${max} sentences (never more than ${max})`;
+  return `A very brief summary of the dream in ${count}, in the dream's language. It must be much shorter than the dream itself. Do NOT copy or paraphrase the original text; extract only the core plot.`;
+}
+
+// src/dreamCreator.ts
 function getMoment(date, format) {
   const fn = import_obsidian4.moment;
   return fn(date, format);
 }
 async function ensureFolder2(app, path) {
-  const normalizedPath = path.trim().replace(/\/$/, "");
-  if (!app.vault.getAbstractFileByPath(normalizedPath)) {
-    await app.vault.createFolder(normalizedPath);
+  const parts = path.trim().replace(/\/$/, "").split("/");
+  let current = "";
+  for (const part of parts) {
+    if (!part) continue;
+    current = current === "" ? part : `${current}/${part}`;
+    if (!app.vault.getAbstractFileByPath(current)) {
+      await app.vault.createFolder(current);
+    }
   }
 }
 var DatePickerModal = class extends import_obsidian4.Modal {
@@ -870,37 +1254,36 @@ var DatePickerModal = class extends import_obsidian4.Modal {
 async function createDreamNoteForDate(app, settings, targetDateInput) {
   const now = targetDateInput ? getMoment(targetDateInput, ["YYYY-MM-DD", "D.MM.YYYY", "DD.MM.YYYY"]) : getMoment();
   if (!now.isValid()) {
-    new import_obsidian4.Notice("\u041D\u0435\u043A\u043E\u0440\u0435\u043A\u0442\u043D\u0438\u0439 \u0444\u043E\u0440\u043C\u0430\u0442 \u0434\u0430\u0442\u0438");
+    new import_obsidian4.Notice(t("errInvalidDate"));
     return;
   }
   const dateStr = now.format("YYYY-MM-DD");
   const dreamsFolder = getDreamsSubfolder(app, settings);
   await ensureFolder2(app, dreamsFolder);
-  const yearFolder = now.format("YYYY");
-  const months = tList("months");
-  const monthFolderName = months[now.month()] || now.format("MM");
-  const yearFolderPath = `${dreamsFolder}/${yearFolder}`;
-  await ensureFolder2(app, yearFolderPath);
-  const monthFolderPath = `${yearFolderPath}/${monthFolderName}`;
-  await ensureFolder2(app, monthFolderPath);
-  const days = tList("days");
-  const dayName = days[now.day()] || "";
-  const fileName = `${now.format("D.MM.YYYY")} ${dayName}`.trim();
-  const filePath = `${monthFolderPath}/${fileName}.md`;
-  const existingFile = app.vault.getAbstractFileByPath(filePath);
-  if (existingFile instanceof import_obsidian4.TFile) {
-    new import_obsidian4.Notice(t("dreamAlreadyExists"));
-    const leaf2 = app.workspace.getLeaf(true);
-    await leaf2.openFile(existingFile);
-    return existingFile;
+  const formattedPath = now.format(settings.dateFormat || "YYYY/MM - MMMM/D.MM.YYYY dddd");
+  const filePath = resolveUniqueDreamPath(
+    (p) => app.vault.getAbstractFileByPath(p) instanceof import_obsidian4.TFile,
+    dreamsFolder,
+    formattedPath
+  );
+  const parentFolder = filePath.substring(0, filePath.lastIndexOf("/"));
+  await ensureFolder2(app, parentFolder);
+  let finalContent = "";
+  const customTemplatePath = settings.templateFilePath?.trim();
+  if (customTemplatePath) {
+    const templateFile = await ensureCustomTemplateFileExists(app, settings);
+    if (templateFile instanceof import_obsidian4.TFile) {
+      const customContent = await app.vault.read(templateFile);
+      finalContent = customContent.replace(/<%\s*tp\.file\.creation_date\([^)]*\)\s*%>/g, dateStr);
+    }
   }
-  const lang = getLocale();
-  const dreamHeader = lang === "uk" ? "# \u0421\u043E\u043D" : "# Dream";
-  const placeholder = lang === "uk" ? "> \u0412\u0432\u0435\u0434\u0456\u0442\u044C \u0441\u044E\u0434\u0438 \u0441\u0432\u0456\u0439 \u0442\u0435\u043A\u0441\u0442 \u0441\u043D\u0443..." : "> Enter your dream text here...";
-  const aiHeader = lang === "uk" ? "# AI \u0430\u043D\u0430\u043B\u0456\u0437" : "# AI Analysis";
-  const summaryHeader = lang === "uk" ? "## \u041A\u043E\u0440\u043E\u0442\u043A\u0438\u0439 \u043E\u043F\u0438\u0441" : "## Summary";
-  const connectionsHeader = lang === "uk" ? "## \u041C\u043E\u0436\u043B\u0438\u0432\u0456 \u0437\u0432'\u044F\u0437\u043A\u0438 \u0437 \u043F\u043E\u043F\u0435\u0440\u0435\u0434\u043D\u0456\u043C\u0438 \u0441\u043D\u0430\u043C\u0438" : "## Possible Connections";
-  const templateContent = `---
+  if (!finalContent) {
+    const dreamHeader = t("tplDreamHeader");
+    const placeholder = t("tplPlaceholder");
+    const aiHeader = t("tplAiHeader");
+    const summaryHeader = t("tplSummaryHeader");
+    const connectionsHeader = t("tplConnectionsHeader");
+    finalContent = `---
 type: dream
 date: ${dateStr}
 lucid: false
@@ -928,7 +1311,8 @@ ${connectionsHeader}
 
 -
 `;
-  const newFile = await app.vault.create(filePath, templateContent);
+  }
+  const newFile = await app.vault.create(filePath, finalContent);
   new import_obsidian4.Notice(t("dreamCreated"));
   const leaf = app.workspace.getLeaf(true);
   await leaf.openFile(newFile);
@@ -954,9 +1338,9 @@ ${t("dashboardSectionStats")}
 
 \`\`\`dataview
 TABLE WITHOUT ID
-length(rows) AS "\u0412\u0441\u044C\u043E\u0433\u043E \u0441\u043D\u0456\u0432",
-length(filter(rows, (r) => r.lucid)) AS "\u0423\u0441\u0432\u0456\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0445 (\u041E\u0421)",
-round(length(filter(rows, (r) => r.lucid)) / length(rows) * 100, 1) + "%" AS "% \u041E\u0421"
+length(rows) AS "${t("dvTotalDreams")}",
+length(filter(rows, (r) => r.lucid)) AS "${t("dvLucidDreams")}",
+round(length(filter(rows, (r) => r.lucid)) / length(rows) * 100, 1) + "%" AS "${t("dvLucidPercent")}"
 FROM "${dreamsSubfolder}"
 WHERE type = "dream"
 GROUP BY type
@@ -966,10 +1350,10 @@ ${t("dashboardSectionSigns")}
 
 \`\`\`dataview
 TABLE WITHOUT ID
-file.link AS "\u0422\u0440\u0438\u0433\u0435\u0440 / \u041F\u043E\u043D\u044F\u0442\u0442\u044F",
-entity_type AS "\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0456\u044F",
-dream_count AS "\u0427\u0430\u0441\u0442\u043E\u0442\u0430 \u0443 \u0441\u043D\u0430\u0445",
-last_seen AS "\u041E\u0441\u0442\u0430\u043D\u043D\u044F \u043F\u043E\u044F\u0432\u0430"
+file.link AS "${t("dvTriggerConcept")}",
+entity_type AS "${t("dvCategory")}",
+dream_count AS "${t("dvFrequency")}",
+last_seen AS "${t("dvLastSeen")}"
 FROM "${entitiesSubfolder}"
 WHERE type = "entity" AND contains(list("character", "place", "symbol", "object"), entity_type)
 SORT dream_count DESC
@@ -980,9 +1364,9 @@ ${t("dashboardSectionEmotions")}
 
 \`\`\`dataview
 TABLE WITHOUT ID
-file.link AS "\u0415\u043C\u043E\u0446\u0456\u044F / \u0421\u0442\u0430\u043D",
-dream_count AS "\u041F\u043E\u044F\u0432 \u0443 \u0441\u043D\u0430\u0445",
-last_seen AS "\u041E\u0441\u0442\u0430\u043D\u043D\u0456\u0439 \u0441\u043E\u043D"
+file.link AS "${t("dvEmotionState")}",
+dream_count AS "${t("dvAppearances")}",
+last_seen AS "${t("dvLastDream")}"
 FROM "${entitiesSubfolder}"
 WHERE entity_type = "emotion"
 SORT dream_count DESC
@@ -993,10 +1377,10 @@ ${t("dashboardSectionCreative")}
 
 \`\`\`dataview
 TABLE WITHOUT ID
-file.link AS "\u0406\u0434\u0435\u044F / \u041A\u043E\u043D\u0446\u0435\u043F\u0442",
-entity_type AS "\u0422\u0438\u043F",
-description AS "\u041E\u043F\u0438\u0441 \u0442\u0430 \u0441\u044E\u0436\u0435\u0442\u043D\u0438\u0439 \u043F\u043E\u0442\u0435\u043D\u0446\u0456\u0430\u043B",
-dream_count AS "\u0417\u0433\u0430\u0434\u043E\u043A \u0443 \u0441\u043D\u0430\u0445"
+file.link AS "${t("dvIdeaConcept")}",
+entity_type AS "${t("dvType")}",
+description AS "${t("dvDescription")}",
+dream_count AS "${t("dvMentions")}"
 FROM "${entitiesSubfolder}"
 WHERE type = "entity" AND contains(list("concept", "character", "place"), entity_type) AND length(description) > 0
 SORT dream_count DESC
@@ -1007,8 +1391,8 @@ ${t("dashboardSectionLucid")}
 
 \`\`\`dataview
 TABLE WITHOUT ID
-file.link AS "\u0421\u043E\u043D",
-date AS "\u0414\u0430\u0442\u0430"
+file.link AS "${t("dvDream")}",
+date AS "${t("dvDate")}"
 FROM "${dreamsSubfolder}"
 WHERE type = "dream" AND lucid = true
 SORT date DESC
@@ -1018,12 +1402,12 @@ ${t("dashboardSectionRecent")}
 
 \`\`\`dataview
 TABLE WITHOUT ID
-file.link AS "\u0421\u043E\u043D",
-date AS "\u0414\u0430\u0442\u0430",
-choice(lucid, "\u041E\u0421", "\u0417\u0432\u0438\u0447\u0430\u0439\u043D\u0438\u0439") AS "\u0422\u0438\u043F",
-characters AS "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456",
-places AS "\u041B\u043E\u043A\u0430\u0446\u0456\u0457",
-concepts AS "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438"
+file.link AS "${t("dvDream")}",
+date AS "${t("dvDate")}",
+choice(lucid, "${t("dvLucidType")}", "${t("dvNormalType")}") AS "${t("dvType")}",
+characters AS "${t("dvCharacters")}",
+places AS "${t("dvPlaces")}",
+concepts AS "${t("dvConcepts")}"
 FROM "${dreamsSubfolder}"
 WHERE type = "dream"
 SORT date DESC
@@ -1038,11 +1422,11 @@ LIMIT 10
 }
 async function ensureEntityIndexes(app, settings) {
   const dreamsBase = settings.dreamsFolder.trim().replace(/\/$/, "") || "Dreams";
-  const lang = getLocale();
-  const indexFolderSubname = lang === "uk" ? "\u0406\u043D\u0434\u0435\u043A\u0441" : "Index";
+  const indexFolderSubname = t("indexFolderSubname");
   const indexFolderPath = `${dreamsBase}/${indexFolderSubname}`;
   await ensureFolder2(app, indexFolderPath);
   const baseEntitiesFolder = getEntitiesSubfolder(app, settings);
+  const lang = getLocale();
   for (const type of ENTITY_TYPES) {
     const categoryFolder = `${baseEntitiesFolder}/${type.folder}`;
     const oldPath = `${categoryFolder}/! \u0406\u043D\u0434\u0435\u043A\u0441.md`;
@@ -1051,29 +1435,49 @@ async function ensureEntityIndexes(app, settings) {
       await app.fileManager.trashFile(oldFile);
     }
   }
-  const indexFilesInfo = lang === "uk" ? [
-    { name: "\u0406\u043D\u0434\u0435\u043A\u0441 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456\u0432.md", header: "# \u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456", folder: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456" },
-    { name: "\u0406\u043D\u0434\u0435\u043A\u0441 \u043C\u0456\u0441\u0446\u044C.md", header: "# \u041C\u0456\u0441\u0446\u044F", folder: "\u041C\u0456\u0441\u0446\u044F" },
-    { name: "\u0406\u043D\u0434\u0435\u043A\u0441 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0456\u0432.md", header: "# \u041F\u0440\u0435\u0434\u043C\u0435\u0442\u0438", folder: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u0438" },
-    { name: "\u0406\u043D\u0434\u0435\u043A\u0441 \u0435\u043C\u043E\u0446\u0456\u0439.md", header: "# \u0415\u043C\u043E\u0446\u0456\u0457", folder: "\u0415\u043C\u043E\u0446\u0456\u0457" },
-    { name: "\u0406\u043D\u0434\u0435\u043A\u0441 \u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432.md", header: "# \u0421\u0438\u043C\u0432\u043E\u043B\u0438", folder: "\u0421\u0438\u043C\u0432\u043E\u043B\u0438" },
-    { name: "\u0406\u043D\u0434\u0435\u043A\u0441 \u043A\u043E\u043D\u0446\u0435\u043F\u0442\u0456\u0432.md", header: "# \u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438", folder: "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438" },
-    { name: "\u0412\u0441\u0456 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0456.md", header: "# \u0412\u0441\u0456 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0456", folder: "" }
-  ] : [
-    { name: "Character Index.md", header: "# Characters", folder: "Characters" },
-    { name: "Place Index.md", header: "# Places", folder: "Places" },
-    { name: "Object Index.md", header: "# Objects", folder: "Objects" },
-    { name: "Emotion Index.md", header: "# Emotions", folder: "Emotions" },
-    { name: "Symbol Index.md", header: "# Symbols", folder: "Symbols" },
-    { name: "Concept Index.md", header: "# Concepts", folder: "Concepts" },
-    { name: "All Entities.md", header: "# All Entities", folder: "" }
+  const ukIndexFiles = [
+    { name: "\u0406\u043D\u0434\u0435\u043A\u0441 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456\u0432.md", header: "# \u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456", field: "characters" },
+    { name: "\u0406\u043D\u0434\u0435\u043A\u0441 \u043C\u0456\u0441\u0446\u044C.md", header: "# \u041C\u0456\u0441\u0446\u044F", field: "places" },
+    { name: "\u0406\u043D\u0434\u0435\u043A\u0441 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0456\u0432.md", header: "# \u041F\u0440\u0435\u0434\u043C\u0435\u0442\u0438", field: "objects" },
+    { name: "\u0406\u043D\u0434\u0435\u043A\u0441 \u0435\u043C\u043E\u0446\u0456\u0439.md", header: "# \u0415\u043C\u043E\u0446\u0456\u0457", field: "emotions" },
+    { name: "\u0406\u043D\u0434\u0435\u043A\u0441 \u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432.md", header: "# \u0421\u0438\u043C\u0432\u043E\u043B\u0438", field: "symbols" },
+    { name: "\u0406\u043D\u0434\u0435\u043A\u0441 \u043A\u043E\u043D\u0446\u0435\u043F\u0442\u0456\u0432.md", header: "# \u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438", field: "concepts" },
+    { name: "\u0412\u0441\u0456 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0456.md", header: "# \u0412\u0441\u0456 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0456", field: null }
   ];
-  const typeCol = lang === "uk" ? "\u0422\u0438\u043F" : "Type";
-  const dreamsCol = lang === "uk" ? "\u0421\u043D\u0456\u0432" : "Dreams";
-  const lastSeenCol = lang === "uk" ? "\u041E\u0441\u0442\u0430\u043D\u043D\u044F \u043F\u043E\u044F\u0432\u0430" : "Last Seen";
+  const ruIndexFiles = [
+    { name: "\u0418\u043D\u0434\u0435\u043A\u0441 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0435\u0439.md", header: "# \u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0438", field: "characters" },
+    { name: "\u0418\u043D\u0434\u0435\u043A\u0441 \u043C\u0435\u0441\u0442.md", header: "# \u041C\u0435\u0441\u0442\u0430", field: "places" },
+    { name: "\u0418\u043D\u0434\u0435\u043A\u0441 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432.md", header: "# \u041F\u0440\u0435\u0434\u043C\u0435\u0442\u044B", field: "objects" },
+    { name: "\u0418\u043D\u0434\u0435\u043A\u0441 \u044D\u043C\u043E\u0446\u0438\u0439.md", header: "# \u042D\u043C\u043E\u0446\u0438\u0438", field: "emotions" },
+    { name: "\u0418\u043D\u0434\u0435\u043A\u0441 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432.md", header: "# \u0421\u0438\u043C\u0432\u043E\u043B\u044B", field: "symbols" },
+    { name: "\u0418\u043D\u0434\u0435\u043A\u0441 \u043A\u043E\u043D\u0446\u0435\u043F\u0442\u043E\u0432.md", header: "# \u041A\u043E\u043D\u0446\u0435\u043F\u0442\u044B", field: "concepts" },
+    { name: "\u0412\u0441\u0435 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0438.md", header: "# \u0412\u0441\u0435 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0438", field: null }
+  ];
+  const enIndexFiles = [
+    { name: "Character Index.md", header: "# Characters", field: "characters" },
+    { name: "Place Index.md", header: "# Places", field: "places" },
+    { name: "Object Index.md", header: "# Objects", field: "objects" },
+    { name: "Emotion Index.md", header: "# Emotions", field: "emotions" },
+    { name: "Symbol Index.md", header: "# Symbols", field: "symbols" },
+    { name: "Concept Index.md", header: "# Concepts", field: "concepts" },
+    { name: "All Entities.md", header: "# All Entities", field: null }
+  ];
+  const indexFilesInfo = lang === "uk" ? ukIndexFiles : lang === "ru" ? ruIndexFiles : enIndexFiles;
+  const typeCol = t("dvType");
+  const dreamsCol = t("dvDreams");
+  const lastSeenCol = t("dvLastSeen");
   for (const info of indexFilesInfo) {
     const filePath = `${indexFolderPath}/${info.name}`;
-    const targetFromFolder = info.folder ? `${baseEntitiesFolder}/${info.folder}` : baseEntitiesFolder;
+    let targetFromFolder = baseEntitiesFolder;
+    if (info.field) {
+      const candidates = [
+        ENTITY_FOLDER_NAMES.uk[info.field],
+        ENTITY_FOLDER_NAMES.ru[info.field],
+        ENTITY_FOLDER_NAMES.en[info.field]
+      ];
+      const actual = candidates.find((n) => Boolean(app.vault.getAbstractFileByPath(`${baseEntitiesFolder}/${n}`))) || ENTITY_FOLDER_NAMES[lang][info.field];
+      targetFromFolder = `${baseEntitiesFolder}/${actual}`;
+    }
     const indexContent = `${info.header}
 
 \`\`\`dataview
@@ -1094,19 +1498,13 @@ SORT dream_count DESC
     }
   }
 }
-async function exportTemplaterTemplate(app, settings) {
-  const templatePath = (settings.templateFilePath || "Templates/Dream Template.md").trim().replace(/\/$/, "");
-  const parentFolder = templatePath.substring(0, templatePath.lastIndexOf("/"));
-  if (parentFolder) {
-    await ensureFolder2(app, parentFolder);
-  }
-  const lang = getLocale();
-  const dreamHeader = lang === "uk" ? "# \u0421\u043E\u043D" : "# Dream";
-  const placeholder = lang === "uk" ? "> \u0412\u0432\u0435\u0434\u0456\u0442\u044C \u0441\u044E\u0434\u0438 \u0441\u0432\u0456\u0439 \u0442\u0435\u043A\u0441\u0442 \u0441\u043D\u0443..." : "> Enter your dream text here...";
-  const aiHeader = lang === "uk" ? "# AI \u0430\u043D\u0430\u043B\u0456\u0437" : "# AI Analysis";
-  const summaryHeader = lang === "uk" ? "## \u041A\u043E\u0440\u043E\u0442\u043A\u0438\u0439 \u043E\u043F\u0438\u0441" : "## Summary";
-  const connectionsHeader = lang === "uk" ? "## \u041C\u043E\u0436\u043B\u0438\u0432\u0456 \u0437\u0432'\u044F\u0437\u043A\u0438 \u0437 \u043F\u043E\u043F\u0435\u0440\u0435\u0434\u043D\u0456\u043C\u0438 \u0441\u043D\u0430\u043C\u0438" : "## Possible Connections";
-  const content = `---
+function buildDefaultTemplateContent() {
+  const dreamHeader = t("tplDreamHeader");
+  const placeholder = t("tplPlaceholder");
+  const aiHeader = t("tplAiHeader");
+  const summaryHeader = t("tplSummaryHeader");
+  const connectionsHeader = t("tplConnectionsHeader");
+  return `---
 type: dream
 date: <% tp.file.creation_date("YYYY-MM-DD") %>
 lucid: false
@@ -1134,6 +1532,32 @@ ${connectionsHeader}
 
 -
 `;
+}
+function normalizeTemplatePath(templateFilePath) {
+  let templatePath = (templateFilePath || "Templates/Dream Template.md").trim().replace(/\/$/, "");
+  if (!templatePath.toLowerCase().endsWith(".md")) {
+    templatePath += ".md";
+  }
+  return templatePath;
+}
+async function ensureCustomTemplateFileExists(app, settings) {
+  const templatePath = normalizeTemplatePath(settings.templateFilePath);
+  const existing = app.vault.getAbstractFileByPath(templatePath);
+  if (existing instanceof import_obsidian4.TFile) return existing;
+  const parentFolder = templatePath.substring(0, templatePath.lastIndexOf("/"));
+  if (parentFolder) {
+    await ensureFolder2(app, parentFolder);
+  }
+  const content = buildDefaultTemplateContent();
+  return await app.vault.create(templatePath, content);
+}
+async function exportTemplaterTemplate(app, settings) {
+  const templatePath = normalizeTemplatePath(settings.templateFilePath);
+  const parentFolder = templatePath.substring(0, templatePath.lastIndexOf("/"));
+  if (parentFolder) {
+    await ensureFolder2(app, parentFolder);
+  }
+  const content = buildDefaultTemplateContent();
   const existingFile = app.vault.getAbstractFileByPath(templatePath);
   if (existingFile instanceof import_obsidian4.TFile) {
     await app.vault.modify(existingFile, content);
@@ -1145,6 +1569,7 @@ ${connectionsHeader}
 
 // src/resetManager.ts
 var import_obsidian5 = require("obsidian");
+init_i18n();
 var ConfirmResetModal = class {
   constructor(app, onConfirm) {
     this.app = app;
@@ -1215,13 +1640,10 @@ async function resetAllDreamData(app, settings) {
         fmRecord["concepts"] = [];
         fmRecord["keywords"] = [];
       });
-      let content = await app.vault.read(file);
-      if (content.includes("# AI \u0430\u043D\u0430\u043B\u0456\u0437")) {
-        content = content.replace(/# AI аналіз[\s\S]*/, "");
-        await app.vault.modify(file, content.trim());
-      } else if (content.includes("# AI Analysis")) {
-        content = content.replace(/# AI Analysis[\s\S]*/, "");
-        await app.vault.modify(file, content.trim());
+      const content = await app.vault.read(file);
+      const cleaned = stripAiSection(content);
+      if (cleaned !== content) {
+        await app.vault.modify(file, cleaned);
       }
       dreamsReset++;
     } catch (e) {
@@ -1296,19 +1718,26 @@ var FileSuggest = class extends import_obsidian6.AbstractInputSuggest {
 };
 
 // src/settings.ts
+init_i18n();
 var DreamAnalyzerSettingTab = class extends import_obsidian7.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
-  }
-  getSettingDefinitions() {
-    return [];
   }
   display() {
     const { containerEl } = this;
     containerEl.empty();
     const titleSetting = new import_obsidian7.Setting(containerEl).setName(t("settingsTitle"));
     titleSetting.settingEl.addClass("setting-item-heading");
+    new import_obsidian7.Setting(containerEl).setName(t("languageName")).setDesc(t("languageDesc")).addDropdown((dropdown) => {
+      dropdown.addOption("auto", t("languageAuto")).addOption("uk", "\u0423\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u0430").addOption("ru", "\u0420\u0443\u0441\u0441\u043A\u0438\u0439").addOption("en", "English").setValue(this.plugin.settings.language || "auto").onChange(async (val) => {
+        const lang = val;
+        this.plugin.settings.language = lang;
+        setLanguage(lang);
+        await this.plugin.saveSettings();
+        this.display();
+      });
+    });
     const apiKeySetting = new import_obsidian7.Setting(containerEl).setName(t("apiKeyName")).setDesc(t("apiKeyDesc"));
     apiKeySetting.settingEl.setCssStyles({ display: "flex", flexDirection: "column", alignItems: "stretch" });
     apiKeySetting.controlEl.setCssStyles({ marginTop: "8px", display: "flex", gap: "8px", width: "100%", flexWrap: "wrap" });
@@ -1371,6 +1800,17 @@ var DreamAnalyzerSettingTab = class extends import_obsidian7.PluginSettingTab {
       this.plugin.settings.openaiModel = value;
       void this.plugin.saveSettings();
     }));
+    new import_obsidian7.Setting(containerEl).setName(t("summaryMaxName")).setDesc(t("summaryMaxDesc")).addDropdown((dropdown) => {
+      for (let i = 1; i <= 5; i++) {
+        dropdown.addOption(String(i), `${i}`);
+      }
+      const current = String(this.plugin.settings.summaryMaxSentences || 2);
+      dropdown.setValue(current);
+      dropdown.onChange(async (val) => {
+        this.plugin.settings.summaryMaxSentences = parseInt(val, 10) || 2;
+        await this.plugin.saveSettings();
+      });
+    });
     new import_obsidian7.Setting(containerEl).setName(t("embeddingModelName")).setDesc(t("embeddingModelDesc")).addDropdown((dropdown) => dropdown.addOption("text-embedding-3-small", "text-embedding-3-small (Default)").addOption("text-embedding-3-large", "text-embedding-3-large (High Precision)").addOption("text-embedding-ada-002", "text-embedding-ada-002 (Legacy)").setValue(this.plugin.settings.embeddingModel || "text-embedding-3-small").onChange((value) => {
       this.plugin.settings.embeddingModel = value;
       void this.plugin.saveSettings();
@@ -1390,15 +1830,74 @@ var DreamAnalyzerSettingTab = class extends import_obsidian7.PluginSettingTab {
     templateSetting.controlEl.setCssStyles({ marginTop: "8px", display: "flex", gap: "8px", width: "100%" });
     templateSetting.addText((text) => {
       text.inputEl.setCssStyles({ flex: "1", minWidth: "200px" });
-      text.setPlaceholder("Templates/Dream Template.md").setValue(this.plugin.settings.templateFilePath).onChange((value) => {
+      text.setPlaceholder("Templates/Dream Template.md").setValue(this.plugin.settings.templateFilePath).onChange(async (value) => {
         const cleanVal = (0, import_obsidian7.normalizePath)(value.trim() || "Templates/Dream Template.md");
         this.plugin.settings.templateFilePath = cleanVal;
-        void this.plugin.saveSettings();
+        await this.plugin.saveSettings();
+        try {
+          await ensureCustomTemplateFileExists(this.app, this.plugin.settings);
+        } catch {
+        }
       });
       new FileSuggest(this.app, text.inputEl);
     }).addButton((btn) => btn.setButtonText(t("btnExportTemplate")).onClick(async () => {
-      await exportTemplaterTemplate(this.app, this.plugin.settings);
+      try {
+        await exportTemplaterTemplate(this.app, this.plugin.settings);
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : String(error);
+        new import_obsidian7.Notice(t("errTemplateExport", { msg }));
+      }
     }));
+    const dateSetting = new import_obsidian7.Setting(containerEl).setName(t("dateFormatName")).setDesc(t("dateFormatDesc"));
+    const standardFormats = [
+      { label: "Default (YYYY/MM - MMMM/D.MM.YYYY dddd)", value: "YYYY/MM - MMMM/D.MM.YYYY dddd" },
+      { label: "Standard ISO (YYYY-MM-DD)", value: "YYYY-MM-DD" },
+      { label: "Nested ISO (YYYY/MM/YYYY-MM-DD)", value: "YYYY/MM/YYYY-MM-DD" },
+      { label: t("dateFormatCustom"), value: "custom" }
+    ];
+    const updateDatePreview = (formatStr) => {
+      const example = (0, import_obsidian7.moment)().format(formatStr || "YYYY-MM-DD");
+      const previewText = `${t("previewLabel")}: ${this.plugin.settings.dreamsFolder}/${example}.md`;
+      dateSetting.descEl.innerHTML = `
+				${t("dateFormatDesc")}<br><br>
+				<em>${previewText}</em><br>
+				<a href="https://momentjs.com/docs/#/displaying/format/" target="_blank">Moment.js Format Reference</a>
+			`;
+    };
+    let isCustom = !standardFormats.some((f) => f.value === this.plugin.settings.dateFormat) || this.plugin.settings.dateFormat === "custom";
+    let currentDropdownValue = isCustom ? "custom" : this.plugin.settings.dateFormat;
+    const renderControls = () => {
+      dateSetting.clear();
+      dateSetting.addDropdown((dropdown) => {
+        for (const f of standardFormats) {
+          dropdown.addOption(f.value, f.label);
+        }
+        dropdown.setValue(currentDropdownValue);
+        dropdown.onChange((value) => {
+          if (value === "custom") {
+            isCustom = true;
+          } else {
+            isCustom = false;
+            this.plugin.settings.dateFormat = value;
+            void this.plugin.saveSettings();
+          }
+          currentDropdownValue = value;
+          renderControls();
+          updateDatePreview(this.plugin.settings.dateFormat);
+        });
+      });
+      if (isCustom) {
+        dateSetting.addText((text) => {
+          text.setPlaceholder("YYYY-MM-DD").setValue(this.plugin.settings.dateFormat === "custom" ? "YYYY-MM-DD" : this.plugin.settings.dateFormat).onChange((value) => {
+            this.plugin.settings.dateFormat = value || "YYYY-MM-DD";
+            void this.plugin.saveSettings();
+            updateDatePreview(this.plugin.settings.dateFormat);
+          });
+        });
+      }
+    };
+    renderControls();
+    updateDatePreview(this.plugin.settings.dateFormat);
     const simHeading = new import_obsidian7.Setting(containerEl).setName(t("sectionSimilarity"));
     simHeading.settingEl.addClass("setting-item-heading");
     new import_obsidian7.Setting(containerEl).setName(t("narrativeThresholdName")).setDesc(t("narrativeThresholdDesc")).addText((text) => {
@@ -1485,6 +1984,7 @@ var DreamAnalyzerSettingTab = class extends import_obsidian7.PluginSettingTab {
 // src/analyzer.ts
 var import_obsidian8 = require("obsidian");
 init_api();
+init_i18n();
 function getMoment2() {
   const fn = import_obsidian8.moment;
   return fn();
@@ -1556,32 +2056,13 @@ var ProgressNotice = class {
     this.notice.hide();
   }
 };
-function extractDreamTextOnly(fullFileContent) {
-  let body = fullFileContent;
-  if (body.startsWith("---")) {
-    const endIdx = body.indexOf("---", 3);
-    if (endIdx !== -1) {
-      body = body.slice(endIdx + 3);
-    }
-  }
-  const aiSectionIdxUk = body.indexOf("# AI \u0430\u043D\u0430\u043B\u0456\u0437");
-  if (aiSectionIdxUk !== -1) {
-    body = body.slice(0, aiSectionIdxUk);
-  }
-  const aiSectionIdxEn = body.indexOf("# AI Analysis");
-  if (aiSectionIdxEn !== -1) {
-    body = body.slice(0, aiSectionIdxEn);
-  }
-  body = body.replace(/^#\s*Сон\s*$/gm, "");
-  body = body.replace(/^#\s*Dream\s*$/gm, "");
-  body = body.replace(/>\s*Введіть сюди свій текст сну\.\.\./gi, "");
-  body = body.replace(/>\s*Enter your dream text here\.\.\./gi, "");
-  body = body.replace(/^>\s?/gm, "");
-  return body.trim();
-}
 async function analyzeDream(app, file, settings) {
   if (!file) {
     new import_obsidian8.Notice(t("noDreamNoteOpen"));
+    return;
+  }
+  if (!isDreamNote(app.metadataCache.getFileCache(file))) {
+    new import_obsidian8.Notice(t("errNotADream"));
     return;
   }
   let apiKey;
@@ -1606,6 +2087,8 @@ async function analyzeDream(app, file, settings) {
     const similarEntities = await getSimilarEntitiesContext(app, apiKey, settings, dreamEmbedding);
     const entityContext = similarEntities || "No existing similar entities found.";
     progress.setStep(3, t("step3OpenAiReq", { model: settings.openaiModel }));
+    const summarySentenceLimit = clampSummarySentences(settings.summaryMaxSentences);
+    const summaryInstruction = buildSummaryInstruction(userDreamText, summarySentenceLimit);
     const systemPrompt = `
 You analyze a personal dream journal for creating a structured Obsidian knowledge base.
 Here is a list of existing entities that might match this dream:
@@ -1678,7 +2161,7 @@ concepts: Broad abstract themes, plot events, or transformations.
 keywords: 5-15 search keywords in the dream's language.
 
 summary:
-A short summary of the dream in 2-5 sentences in the dream's language.
+${summaryInstruction}
 `;
     const rawResult = await requestChatCompletion(
       apiKey,
@@ -1687,7 +2170,7 @@ A short summary of the dream in 2-5 sentences in the dream's language.
       userDreamText
     );
     const result = {
-      summary: typeof rawResult.summary === "string" ? rawResult.summary : "",
+      summary: typeof rawResult.summary === "string" ? limitSentences(rawResult.summary, summarySentenceLimit) : "",
       characters: normalizeEntityArray(rawResult.characters),
       places: normalizeEntityArray(rawResult.places),
       objects: normalizeEntityArray(rawResult.objects),
@@ -1720,10 +2203,9 @@ A short summary of the dream in 2-5 sentences in the dream's language.
       fm.concepts = toLinks(result.concepts);
       fm.keywords = result.keywords.map((x) => cleanEntityName(x));
     });
-    const lang = getLocale();
-    const aiSectionHeader = lang === "uk" ? "# AI \u0430\u043D\u0430\u043B\u0456\u0437" : "# AI Analysis";
-    const summarySectionHeader = lang === "uk" ? "## \u041A\u043E\u0440\u043E\u0442\u043A\u0438\u0439 \u043E\u043F\u0438\u0441" : "## Summary";
-    const connectionsSectionHeader = lang === "uk" ? "## \u041C\u043E\u0436\u043B\u0438\u0432\u0456 \u0437\u0432'\u044F\u0437\u043A\u0438 \u0437 \u043F\u043E\u043F\u0435\u0440\u0435\u0434\u043D\u0456\u043C\u0438 \u0441\u043D\u0430\u043C\u0438" : "## Possible Connections";
+    const aiSectionHeader = t("tplAiHeader");
+    const summarySectionHeader = t("tplSummaryHeader");
+    const connectionsSectionHeader = t("tplConnectionsHeader");
     const aiText = `
 ${aiSectionHeader}
 
@@ -1735,16 +2217,7 @@ ${connectionsSectionHeader}
 
 ${connectionsMarkdown}
 `;
-    let updatedContent = await app.vault.read(file);
-    if (updatedContent.includes("# AI \u0430\u043D\u0430\u043B\u0456\u0437")) {
-      updatedContent = updatedContent.replace(/# AI аналіз[\s\S]*/, aiText.trim());
-    } else if (updatedContent.includes("# AI Analysis")) {
-      updatedContent = updatedContent.replace(/# AI Analysis[\s\S]*/, aiText.trim());
-    } else {
-      updatedContent += `
-
-${aiText.trim()}`;
-    }
+    const updatedContent = replaceAiSection(await app.vault.read(file), aiText);
     await app.vault.modify(file, updatedContent);
     const createdDate = getMoment2().format("YYYY-MM-DD");
     const cache = app.metadataCache.getFileCache(file);
@@ -1803,35 +2276,26 @@ async function createOrUpdateEntities(app, result, dreamFile, settings) {
   const modifiedPaths = [];
   const baseEntitiesFolder = getEntitiesSubfolder(app, settings);
   const lang = getLocale();
-  const enFolderNames = {
-    "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456": "Characters",
-    "\u041C\u0456\u0441\u0446\u044F": "Places",
-    "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u0438": "Objects",
-    "\u0415\u043C\u043E\u0446\u0456\u0457": "Emotions",
-    "\u0421\u0438\u043C\u0432\u043E\u043B\u0438": "Symbols",
-    "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438": "Concepts"
-  };
   for (const typeInfo of ENTITY_TYPES) {
     const items = result[typeInfo.field];
     if (!items || items.length === 0) continue;
-    let folderSubName = typeInfo.folder;
-    if (lang === "en") {
-      const altName = enFolderNames[typeInfo.folder] || typeInfo.folder;
-      if (app.vault.getAbstractFileByPath(`${baseEntitiesFolder}/${typeInfo.folder}`)) {
-        folderSubName = typeInfo.folder;
-      } else {
-        folderSubName = altName;
-      }
-    }
+    const preferredName = ENTITY_FOLDER_NAMES[lang][typeInfo.field];
+    const candidateNames = [
+      ENTITY_FOLDER_NAMES.uk[typeInfo.field],
+      ENTITY_FOLDER_NAMES.ru[typeInfo.field],
+      ENTITY_FOLDER_NAMES.en[typeInfo.field]
+    ];
+    const existingName = candidateNames.find((n) => Boolean(app.vault.getAbstractFileByPath(`${baseEntitiesFolder}/${n}`)));
+    const folderSubName = existingName || preferredName;
     const targetFolder = `${baseEntitiesFolder}/${folderSubName}`;
     await ensureFolder3(app, targetFolder);
-    const descHeader = lang === "uk" ? "## \u041E\u043F\u0438\u0441 \u0442\u0430 \u0441\u044E\u0436\u0435\u0442\u043D\u0438\u0439 \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442" : "## Description & Story Context";
-    const relHeader = lang === "uk" ? "## \u041F\u043E\u0432'\u044F\u0437\u0430\u043D\u0456 \u0441\u043D\u0438" : "## Related Dreams";
-    const emptyDesc = lang === "uk" ? "\u041E\u043F\u0438\u0441 \u0431\u0443\u0434\u0435 \u0434\u043E\u0434\u0430\u043D\u043E \u043F\u0456\u0441\u043B\u044F \u043D\u043E\u0432\u0438\u0445 \u0441\u043D\u0456\u0432." : "Description will be updated after new dreams.";
-    const dateCol = lang === "uk" ? "\u0414\u0430\u0442\u0430" : "Date";
-    const typeCol = lang === "uk" ? "\u0422\u0438\u043F" : "Type";
-    const lucidOpt = lang === "uk" ? "\u041E\u0421" : "Lucid";
-    const regOpt = lang === "uk" ? "\u0417\u0437\u0432\u0438\u0447\u0430\u0439\u043D\u0438\u0439" : "Regular";
+    const descHeader = t("entDescHeader");
+    const relHeader = t("entRelHeader");
+    const emptyDesc = t("entEmptyDesc");
+    const dateCol = t("dvDate");
+    const typeCol = t("dvType");
+    const lucidOpt = t("dvLucidType");
+    const regOpt = t("dvNormalType");
     for (const item of items) {
       if (isStopEntity(item.name)) continue;
       const filePath = `${targetFolder}/${item.name}.md`;
@@ -1907,14 +2371,21 @@ async function ensureFolder3(app, path) {
 
 // src/main.ts
 init_api();
+init_i18n();
 var DreamAnalyzerPlugin = class extends import_obsidian9.Plugin {
+  constructor() {
+    super(...arguments);
+    this.settings = DEFAULT_SETTINGS;
+  }
   async onload() {
     await this.loadSettings();
+    setLanguage(this.settings.language);
     this.app.workspace.onLayoutReady(() => {
       const appWithPlugins = this.app;
       if (appWithPlugins.plugins?.enabledPlugins && !appWithPlugins.plugins.enabledPlugins.has("dataview")) {
         new import_obsidian9.Notice(t("dataviewNotice"), 8e3);
       }
+      void ensureCustomTemplateFileExists(this.app, this.settings);
     });
     this.addRibbonIcon("sparkles", t("ribbonAnalyze"), () => {
       const activeFile = this.app.workspace.getActiveFile();
@@ -1952,7 +2423,7 @@ var DreamAnalyzerPlugin = class extends import_obsidian9.Plugin {
     });
     this.addCommand({
       id: "create-custom-date-dream-note",
-      name: t("cmdCreateDreamDate"),
+      name: t("cmdCreateCustomDateDream"),
       callback: () => {
         new DatePickerModal(this.app, (selectedDate) => {
           void createDreamNoteForDate(this.app, this.settings, selectedDate);
@@ -1966,19 +2437,19 @@ var DreamAnalyzerPlugin = class extends import_obsidian9.Plugin {
         void (async () => {
           try {
             const apiKey = await getOpenAiApiKey(this.app, this.settings);
-            new import_obsidian9.Notice("\u0420\u043E\u0437\u043F\u043E\u0447\u0430\u0442\u043E \u043F\u0430\u043A\u0435\u0442\u043D\u0435 \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0456\u0432...");
+            new import_obsidian9.Notice(t("rebuildStarted"));
             const count = await updateEntityEmbeddings(this.app, apiKey, this.settings, true);
-            new import_obsidian9.Notice(`\u041E\u043D\u043E\u0432\u043B\u0435\u043D\u043E \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0456\u0432 \u0434\u043B\u044F ${count} \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439!`);
+            new import_obsidian9.Notice(t("rebuildSuccess", { count }));
           } catch (error) {
             const msg = error instanceof Error ? error.message : String(error);
-            new import_obsidian9.Notice("\u041F\u043E\u043C\u0438\u043B\u043A\u0430 \u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0456\u0432: " + msg);
+            new import_obsidian9.Notice(t("rebuildError", { msg }));
           }
         })();
       }
     });
     this.addCommand({
       id: "reset-all-dream-data",
-      name: t("cmdResetData"),
+      name: t("cmdResetAllData"),
       callback: () => {
         new ConfirmResetModal(this.app, () => {
           void resetAllDreamData(this.app, this.settings);

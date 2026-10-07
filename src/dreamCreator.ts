@@ -1,7 +1,8 @@
 import { App, TFile, Notice, Modal, Setting, moment } from "obsidian";
-import { DreamAnalyzerSettings, ENTITY_TYPES } from "./types";
+import { DreamAnalyzerSettings, ENTITY_TYPES, ENTITY_FOLDER_NAMES } from "./types";
 import { t, tList, getLocale } from "./i18n";
 import { getDreamsSubfolder, getEntitiesSubfolder } from "./embeddings";
+import { resolveUniqueDreamPath } from "./helpers";
 
 interface TypedMoment {
 	format(fmt: string): string;
@@ -16,9 +17,14 @@ function getMoment(date?: string | number | Date | string[], format?: string | s
 }
 
 async function ensureFolder(app: App, path: string): Promise<void> {
-	const normalizedPath = path.trim().replace(/\/$/, "");
-	if (!app.vault.getAbstractFileByPath(normalizedPath)) {
-		await app.vault.createFolder(normalizedPath);
+	const parts = path.trim().replace(/\/$/, "").split('/');
+	let current = "";
+	for (const part of parts) {
+		if (!part) continue;
+		current = current === "" ? part : `${current}/${part}`;
+		if (!app.vault.getAbstractFileByPath(current)) {
+			await app.vault.createFolder(current);
+		}
 	}
 }
 
@@ -69,7 +75,7 @@ export async function createDreamNoteForDate(
 ): Promise<TFile | void> {
 	const now = targetDateInput ? getMoment(targetDateInput, ["YYYY-MM-DD", "D.MM.YYYY", "DD.MM.YYYY"]) : getMoment();
 	if (!now.isValid()) {
-		new Notice("Некоректний формат дати");
+		new Notice(t("errInvalidDate"));
 		return;
 	}
 
@@ -77,37 +83,34 @@ export async function createDreamNoteForDate(
 	const dreamsFolder = getDreamsSubfolder(app, settings);
 	await ensureFolder(app, dreamsFolder);
 
-	const yearFolder = now.format("YYYY");
-	const months = tList("months");
-	const monthFolderName = months[now.month()] || now.format("MM");
+	const formattedPath = now.format(settings.dateFormat || "YYYY/MM - MMMM/D.MM.YYYY dddd");
+	const filePath = resolveUniqueDreamPath(
+		p => app.vault.getAbstractFileByPath(p) instanceof TFile,
+		dreamsFolder,
+		formattedPath
+	);
+	const parentFolder = filePath.substring(0, filePath.lastIndexOf("/"));
+	await ensureFolder(app, parentFolder);
 
-	const yearFolderPath = `${dreamsFolder}/${yearFolder}`;
-	await ensureFolder(app, yearFolderPath);
-
-	const monthFolderPath = `${yearFolderPath}/${monthFolderName}`;
-	await ensureFolder(app, monthFolderPath);
-
-	const days = tList("days");
-	const dayName = days[now.day()] || "";
-	const fileName = `${now.format("D.MM.YYYY")} ${dayName}`.trim();
-	const filePath = `${monthFolderPath}/${fileName}.md`;
-
-	const existingFile = app.vault.getAbstractFileByPath(filePath);
-	if (existingFile instanceof TFile) {
-		new Notice(t("dreamAlreadyExists"));
-		const leaf = app.workspace.getLeaf(true);
-		await leaf.openFile(existingFile);
-		return existingFile;
+	let finalContent = "";
+	const customTemplatePath = settings.templateFilePath?.trim();
+	if (customTemplatePath) {
+		const templateFile = await ensureCustomTemplateFileExists(app, settings);
+		if (templateFile instanceof TFile) {
+			const customContent = await app.vault.read(templateFile);
+			// Safely replace Templater date tag with actual target date to fix date drift bugs
+			finalContent = customContent.replace(/<%\s*tp\.file\.creation_date\([^)]*\)\s*%>/g, dateStr);
+		}
 	}
 
-	const lang = getLocale();
-	const dreamHeader = lang === "uk" ? "# Сон" : "# Dream";
-	const placeholder = lang === "uk" ? "> Введіть сюди свій текст сну..." : "> Enter your dream text here...";
-	const aiHeader = lang === "uk" ? "# AI аналіз" : "# AI Analysis";
-	const summaryHeader = lang === "uk" ? "## Короткий опис" : "## Summary";
-	const connectionsHeader = lang === "uk" ? "## Можливі зв'язки з попередніми снами" : "## Possible Connections";
+	if (!finalContent) {
+		const dreamHeader = t("tplDreamHeader");
+		const placeholder = t("tplPlaceholder");
+		const aiHeader = t("tplAiHeader");
+		const summaryHeader = t("tplSummaryHeader");
+		const connectionsHeader = t("tplConnectionsHeader");
 
-	const templateContent = `---
+		finalContent = `---
 type: dream
 date: ${dateStr}
 lucid: false
@@ -135,8 +138,9 @@ ${connectionsHeader}
 
 -
 `;
+	}
 
-	const newFile = await app.vault.create(filePath, templateContent);
+	const newFile = await app.vault.create(filePath, finalContent);
 	new Notice(t("dreamCreated"));
 
 	const leaf = app.workspace.getLeaf(true);
@@ -173,9 +177,9 @@ ${t("dashboardSectionStats")}
 
 \`\`\`dataview
 TABLE WITHOUT ID
-length(rows) AS "Всього снів",
-length(filter(rows, (r) => r.lucid)) AS "Усвідомлених (ОС)",
-round(length(filter(rows, (r) => r.lucid)) / length(rows) * 100, 1) + "%" AS "% ОС"
+length(rows) AS "${t("dvTotalDreams")}",
+length(filter(rows, (r) => r.lucid)) AS "${t("dvLucidDreams")}",
+round(length(filter(rows, (r) => r.lucid)) / length(rows) * 100, 1) + "%" AS "${t("dvLucidPercent")}"
 FROM "${dreamsSubfolder}"
 WHERE type = "dream"
 GROUP BY type
@@ -185,10 +189,10 @@ ${t("dashboardSectionSigns")}
 
 \`\`\`dataview
 TABLE WITHOUT ID
-file.link AS "Тригер / Поняття",
-entity_type AS "Категорія",
-dream_count AS "Частота у снах",
-last_seen AS "Остання поява"
+file.link AS "${t("dvTriggerConcept")}",
+entity_type AS "${t("dvCategory")}",
+dream_count AS "${t("dvFrequency")}",
+last_seen AS "${t("dvLastSeen")}"
 FROM "${entitiesSubfolder}"
 WHERE type = "entity" AND contains(list("character", "place", "symbol", "object"), entity_type)
 SORT dream_count DESC
@@ -199,9 +203,9 @@ ${t("dashboardSectionEmotions")}
 
 \`\`\`dataview
 TABLE WITHOUT ID
-file.link AS "Емоція / Стан",
-dream_count AS "Появ у снах",
-last_seen AS "Останній сон"
+file.link AS "${t("dvEmotionState")}",
+dream_count AS "${t("dvAppearances")}",
+last_seen AS "${t("dvLastDream")}"
 FROM "${entitiesSubfolder}"
 WHERE entity_type = "emotion"
 SORT dream_count DESC
@@ -212,10 +216,10 @@ ${t("dashboardSectionCreative")}
 
 \`\`\`dataview
 TABLE WITHOUT ID
-file.link AS "Ідея / Концепт",
-entity_type AS "Тип",
-description AS "Опис та сюжетний потенціал",
-dream_count AS "Згадок у снах"
+file.link AS "${t("dvIdeaConcept")}",
+entity_type AS "${t("dvType")}",
+description AS "${t("dvDescription")}",
+dream_count AS "${t("dvMentions")}"
 FROM "${entitiesSubfolder}"
 WHERE type = "entity" AND contains(list("concept", "character", "place"), entity_type) AND length(description) > 0
 SORT dream_count DESC
@@ -226,8 +230,8 @@ ${t("dashboardSectionLucid")}
 
 \`\`\`dataview
 TABLE WITHOUT ID
-file.link AS "Сон",
-date AS "Дата"
+file.link AS "${t("dvDream")}",
+date AS "${t("dvDate")}"
 FROM "${dreamsSubfolder}"
 WHERE type = "dream" AND lucid = true
 SORT date DESC
@@ -237,12 +241,12 @@ ${t("dashboardSectionRecent")}
 
 \`\`\`dataview
 TABLE WITHOUT ID
-file.link AS "Сон",
-date AS "Дата",
-choice(lucid, "ОС", "Звичайний") AS "Тип",
-characters AS "Персонажі",
-places AS "Локації",
-concepts AS "Концепти"
+file.link AS "${t("dvDream")}",
+date AS "${t("dvDate")}",
+choice(lucid, "${t("dvLucidType")}", "${t("dvNormalType")}") AS "${t("dvType")}",
+characters AS "${t("dvCharacters")}",
+places AS "${t("dvPlaces")}",
+concepts AS "${t("dvConcepts")}"
 FROM "${dreamsSubfolder}"
 WHERE type = "dream"
 SORT date DESC
@@ -259,13 +263,13 @@ LIMIT 10
 
 export async function ensureEntityIndexes(app: App, settings: DreamAnalyzerSettings): Promise<void> {
 	const dreamsBase = settings.dreamsFolder.trim().replace(/\/$/, "") || "Dreams";
-	const lang = getLocale();
-	const indexFolderSubname = lang === "uk" ? "Індекс" : "Index";
+	const indexFolderSubname = t("indexFolderSubname");
 	const indexFolderPath = `${dreamsBase}/${indexFolderSubname}`;
 
 	await ensureFolder(app, indexFolderPath);
 
 	const baseEntitiesFolder = getEntitiesSubfolder(app, settings);
+	const lang = getLocale();
 
 	// Clean up old "! Індекс.md" files if created inside category folders by previous versions using trashFile
 	for (const type of ENTITY_TYPES) {
@@ -277,31 +281,52 @@ export async function ensureEntityIndexes(app: App, settings: DreamAnalyzerSetti
 		}
 	}
 
-	const indexFilesInfo = lang === "uk" ? [
-		{ name: "Індекс персонажів.md", header: "# Персонажі", folder: "Персонажі" },
-		{ name: "Індекс місць.md", header: "# Місця", folder: "Місця" },
-		{ name: "Індекс предметів.md", header: "# Предмети", folder: "Предмети" },
-		{ name: "Індекс емоцій.md", header: "# Емоції", folder: "Емоції" },
-		{ name: "Індекс символів.md", header: "# Символи", folder: "Символи" },
-		{ name: "Індекс концептів.md", header: "# Концепти", folder: "Концепти" },
-		{ name: "Всі сутності.md", header: "# Всі сутності", folder: "" }
-	] : [
-		{ name: "Character Index.md", header: "# Characters", folder: "Characters" },
-		{ name: "Place Index.md", header: "# Places", folder: "Places" },
-		{ name: "Object Index.md", header: "# Objects", folder: "Objects" },
-		{ name: "Emotion Index.md", header: "# Emotions", folder: "Emotions" },
-		{ name: "Symbol Index.md", header: "# Symbols", folder: "Symbols" },
-		{ name: "Concept Index.md", header: "# Concepts", folder: "Concepts" },
-		{ name: "All Entities.md", header: "# All Entities", folder: "" }
+	const ukIndexFiles = [
+		{ name: "Індекс персонажів.md", header: "# Персонажі", field: "characters" as const },
+		{ name: "Індекс місць.md", header: "# Місця", field: "places" as const },
+		{ name: "Індекс предметів.md", header: "# Предмети", field: "objects" as const },
+		{ name: "Індекс емоцій.md", header: "# Емоції", field: "emotions" as const },
+		{ name: "Індекс символів.md", header: "# Символи", field: "symbols" as const },
+		{ name: "Індекс концептів.md", header: "# Концепти", field: "concepts" as const },
+		{ name: "Всі сутності.md", header: "# Всі сутності", field: null }
+	];
+	const ruIndexFiles = [
+		{ name: "Индекс персонажей.md", header: "# Персонажи", field: "characters" as const },
+		{ name: "Индекс мест.md", header: "# Места", field: "places" as const },
+		{ name: "Индекс предметов.md", header: "# Предметы", field: "objects" as const },
+		{ name: "Индекс эмоций.md", header: "# Эмоции", field: "emotions" as const },
+		{ name: "Индекс символов.md", header: "# Символы", field: "symbols" as const },
+		{ name: "Индекс концептов.md", header: "# Концепты", field: "concepts" as const },
+		{ name: "Все сущности.md", header: "# Все сущности", field: null }
+	];
+	const enIndexFiles = [
+		{ name: "Character Index.md", header: "# Characters", field: "characters" as const },
+		{ name: "Place Index.md", header: "# Places", field: "places" as const },
+		{ name: "Object Index.md", header: "# Objects", field: "objects" as const },
+		{ name: "Emotion Index.md", header: "# Emotions", field: "emotions" as const },
+		{ name: "Symbol Index.md", header: "# Symbols", field: "symbols" as const },
+		{ name: "Concept Index.md", header: "# Concepts", field: "concepts" as const },
+		{ name: "All Entities.md", header: "# All Entities", field: null }
 	];
 
-	const typeCol = lang === "uk" ? "Тип" : "Type";
-	const dreamsCol = lang === "uk" ? "Снів" : "Dreams";
-	const lastSeenCol = lang === "uk" ? "Остання поява" : "Last Seen";
+	const indexFilesInfo = lang === "uk" ? ukIndexFiles : lang === "ru" ? ruIndexFiles : enIndexFiles;
+
+	const typeCol = t("dvType");
+	const dreamsCol = t("dvDreams");
+	const lastSeenCol = t("dvLastSeen");
 
 	for (const info of indexFilesInfo) {
 		const filePath = `${indexFolderPath}/${info.name}`;
-		const targetFromFolder = info.folder ? `${baseEntitiesFolder}/${info.folder}` : baseEntitiesFolder;
+		let targetFromFolder = baseEntitiesFolder;
+		if (info.field) {
+			const candidates = [
+				ENTITY_FOLDER_NAMES.uk[info.field],
+				ENTITY_FOLDER_NAMES.ru[info.field],
+				ENTITY_FOLDER_NAMES.en[info.field]
+			];
+			const actual = candidates.find(n => Boolean(app.vault.getAbstractFileByPath(`${baseEntitiesFolder}/${n}`))) || ENTITY_FOLDER_NAMES[lang][info.field];
+			targetFromFolder = `${baseEntitiesFolder}/${actual}`;
+		}
 
 		const indexContent = `${info.header}
 
@@ -325,22 +350,14 @@ SORT dream_count DESC
 	}
 }
 
-export async function exportTemplaterTemplate(app: App, settings: DreamAnalyzerSettings): Promise<void> {
-	const templatePath = (settings.templateFilePath || "Templates/Dream Template.md").trim().replace(/\/$/, "");
-	const parentFolder = templatePath.substring(0, templatePath.lastIndexOf("/"));
+export function buildDefaultTemplateContent(): string {
+	const dreamHeader = t("tplDreamHeader");
+	const placeholder = t("tplPlaceholder");
+	const aiHeader = t("tplAiHeader");
+	const summaryHeader = t("tplSummaryHeader");
+	const connectionsHeader = t("tplConnectionsHeader");
 
-	if (parentFolder) {
-		await ensureFolder(app, parentFolder);
-	}
-
-	const lang = getLocale();
-	const dreamHeader = lang === "uk" ? "# Сон" : "# Dream";
-	const placeholder = lang === "uk" ? "> Введіть сюди свій текст сну..." : "> Enter your dream text here...";
-	const aiHeader = lang === "uk" ? "# AI аналіз" : "# AI Analysis";
-	const summaryHeader = lang === "uk" ? "## Короткий опис" : "## Summary";
-	const connectionsHeader = lang === "uk" ? "## Можливі зв'язки з попередніми снами" : "## Possible Connections";
-
-	const content = `---
+	return `---
 type: dream
 date: <% tp.file.creation_date("YYYY-MM-DD") %>
 lucid: false
@@ -368,7 +385,45 @@ ${connectionsHeader}
 
 -
 `;
+}
 
+export function normalizeTemplatePath(templateFilePath?: string): string {
+	let templatePath = (templateFilePath || "Templates/Dream Template.md").trim().replace(/\/$/, "");
+	if (!templatePath.toLowerCase().endsWith(".md")) {
+		templatePath += ".md";
+	}
+	return templatePath;
+}
+
+/**
+ * Issue #4: If the configured template file does not exist, create it
+ * automatically with the default template in the active language.
+ */
+export async function ensureCustomTemplateFileExists(
+	app: App,
+	settings: DreamAnalyzerSettings
+): Promise<TFile | null> {
+	const templatePath = normalizeTemplatePath(settings.templateFilePath);
+	const existing = app.vault.getAbstractFileByPath(templatePath);
+	if (existing instanceof TFile) return existing;
+
+	const parentFolder = templatePath.substring(0, templatePath.lastIndexOf("/"));
+	if (parentFolder) {
+		await ensureFolder(app, parentFolder);
+	}
+
+	const content = buildDefaultTemplateContent();
+	return await app.vault.create(templatePath, content);
+}
+
+export async function exportTemplaterTemplate(app: App, settings: DreamAnalyzerSettings): Promise<void> {
+	const templatePath = normalizeTemplatePath(settings.templateFilePath);
+	const parentFolder = templatePath.substring(0, templatePath.lastIndexOf("/"));
+	if (parentFolder) {
+		await ensureFolder(app, parentFolder);
+	}
+
+	const content = buildDefaultTemplateContent();
 	const existingFile = app.vault.getAbstractFileByPath(templatePath);
 	if (existingFile instanceof TFile) {
 		await app.vault.modify(existingFile, content);

@@ -7,6 +7,7 @@ import {
 	ENTITY_TYPES
 } from "./types";
 import { getLocale, t } from "./i18n";
+import { extractDreamTextOnly } from "./text";
 
 const VECTOR_DB_FILENAME = "entity_embeddings.json";
 const DREAM_VECTOR_DB_FILENAME = "dream_embeddings.json";
@@ -33,32 +34,32 @@ export function getFolderMarkdownFiles(app: App, folderPath: string): TFile[] {
 	return result;
 }
 
-export function getDreamsSubfolder(app: App, settings?: Partial<DreamAnalyzerSettings>): string {
+const DREAMS_SUBFOLDER_NAMES = { uk: "Сни", ru: "Сны", en: "Dreams" } as const;
+const ENTITIES_SUBFOLDER_NAMES = { uk: "Сутності", ru: "Сущности", en: "Entities" } as const;
+
+function resolveSubfolder(
+	app: App,
+	settings: Partial<DreamAnalyzerSettings> | undefined,
+	names: Record<"uk" | "ru" | "en", string>
+): string {
 	const rawFolder = (settings && typeof settings.dreamsFolder === "string") ? settings.dreamsFolder : "Dreams";
 	const dreamsBase = rawFolder.trim().replace(/\/$/, "") || "Dreams";
 
 	if (app && app.vault) {
-		if (app.vault.getAbstractFileByPath(`${dreamsBase}/Сни`)) return `${dreamsBase}/Сни`;
-		if (app.vault.getAbstractFileByPath(`${dreamsBase}/Dreams`)) return `${dreamsBase}/Dreams`;
+		// Reuse an existing localized folder without renaming it (uk, ru, en order keeps legacy behaviour)
+		const existing = [names.uk, names.ru, names.en].find(n => app.vault.getAbstractFileByPath(`${dreamsBase}/${n}`));
+		if (existing) return `${dreamsBase}/${existing}`;
 	}
 
-	const lang = getLocale();
-	const subfolder = lang === "uk" ? "Сни" : "Dreams";
-	return `${dreamsBase}/${subfolder}`;
+	return `${dreamsBase}/${names[getLocale()]}`;
+}
+
+export function getDreamsSubfolder(app: App, settings?: Partial<DreamAnalyzerSettings>): string {
+	return resolveSubfolder(app, settings, DREAMS_SUBFOLDER_NAMES);
 }
 
 export function getEntitiesSubfolder(app: App, settings?: Partial<DreamAnalyzerSettings>): string {
-	const rawFolder = (settings && typeof settings.dreamsFolder === "string") ? settings.dreamsFolder : "Dreams";
-	const dreamsBase = rawFolder.trim().replace(/\/$/, "") || "Dreams";
-
-	if (app && app.vault) {
-		if (app.vault.getAbstractFileByPath(`${dreamsBase}/Сутності`)) return `${dreamsBase}/Сутності`;
-		if (app.vault.getAbstractFileByPath(`${dreamsBase}/Entities`)) return `${dreamsBase}/Entities`;
-	}
-
-	const lang = getLocale();
-	const subfolder = lang === "uk" ? "Сутності" : "Entities";
-	return `${dreamsBase}/${subfolder}`;
+	return resolveSubfolder(app, settings, ENTITIES_SUBFOLDER_NAMES);
 }
 
 function getDreamsBase(settings?: Partial<DreamAnalyzerSettings>): string {
@@ -361,7 +362,9 @@ export async function syncUnindexedDreams(
 		if (!apiKey) continue;
 
 		try {
-			const dreamContent = await app.vault.read(file);
+			const rawContent = await app.vault.read(file);
+			const dreamContent = extractDreamTextOnly(rawContent);
+			if (!dreamContent || dreamContent.length < 10) continue;
 			const vector = await getEmbeddingFn(apiKey, (settings && settings.embeddingModel) || "text-embedding-3-small", dreamContent);
 			const dateStr = (fm.date as string) || file.basename;
 
@@ -517,8 +520,7 @@ export async function analyzeDreamConnections(
 }
 
 export function formatDreamConnectionsMarkdown(connections: DreamConnectionResult[]): string {
-	const lang = getLocale();
-	const noResultsStr = lang === "uk" ? "_Поки що не знайдено схожих попередніх снів._" : "_No similar previous dreams found yet._";
+	const noResultsStr = t("noSimilarDreams");
 	
 	if (connections.length === 0) {
 		return noResultsStr;

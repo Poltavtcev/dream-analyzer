@@ -116,6 +116,8 @@ export const strings = {
 		apiKeyPlaceholder: "sk-... або ім'я секрету з SecretStorage",
 		modelName: "Модель аналізу снів",
 		modelDesc: "Модель OpenAI GPT для аналізу тексу снів та вилучення сутностей.",
+		modelCustom: "Своя модель (Custom)...",
+		modelCustomPlaceholder: "Введіть назву моделі (напр. gpt-6.1-terra)",
 		embeddingModelName: "Модель векторних ембедінгів",
 		embeddingModelDesc: "Модель для розрахунку векторної схожості між снами та сутностями.",
 
@@ -272,6 +274,8 @@ export const strings = {
 		apiKeyPlaceholder: "sk-... or secret name from SecretStorage",
 		modelName: "Dream Analysis Model",
 		modelDesc: "OpenAI GPT model for analyzing dream texts and extracting entities.",
+		modelCustom: "Custom model...",
+		modelCustomPlaceholder: "Enter model name (e.g. gpt-6.1-terra)",
 		embeddingModelName: "Vector Embedding Model",
 		embeddingModelDesc: "Model for calculating vector similarity between dreams and entities.",
 
@@ -428,6 +432,8 @@ export const strings = {
 		apiKeyPlaceholder: "sk-... или имя секрета из SecretStorage",
 		modelName: "Модель анализа снов",
 		modelDesc: "Модель OpenAI GPT для анализа текста снов и извлечения сущностей.",
+		modelCustom: "Своя модель (Custom)...",
+		modelCustomPlaceholder: "Введите название модели (напр. gpt-6.1-terra)",
 		embeddingModelName: "Модель векторных эмбеддингов",
 		embeddingModelDesc: "Модель для расчёта векторного сходства между снами и сущностями.",
 

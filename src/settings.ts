@@ -6,7 +6,7 @@ import { ConfirmResetModal, resetAllDreamData } from "./resetManager";
 import { getOpenAiApiKey } from "./api";
 import { FolderSuggest, FileSuggest } from "./suggest";
 import { t, setLanguage } from "./i18n";
-import type { LanguageSetting } from "./types";
+import { DEFAULT_SETTINGS, type LanguageSetting } from "./types";
 
 export class DreamAnalyzerSettingTab extends PluginSettingTab {
 	plugin: DreamAnalyzerPlugin;
@@ -122,18 +122,62 @@ export class DreamAnalyzerSettingTab extends PluginSettingTab {
 		});
 
 		// 2. OpenAI Model Selection
-		new Setting(containerEl)
+		const modelSetting = new Setting(containerEl)
 			.setName(t("modelName"))
-			.setDesc(t("modelDesc"))
-			.addDropdown(dropdown => dropdown
-				.addOption("gpt-5-mini", "GPT-5 Mini (Fast & Smart)")
-				.addOption("gpt-4o-mini", "GPT-4o Mini (Default)")
-				.addOption("gpt-4o", "GPT-4o (High Accuracy)")
-				.setValue(this.plugin.settings.openaiModel || "gpt-5-mini")
-				.onChange((value: string) => {
-					this.plugin.settings.openaiModel = value;
-					void this.plugin.saveSettings();
-				}));
+			.setDesc(t("modelDesc"));
+
+		const standardModels = [
+			{ label: "gpt-6.1-terra (Default)", value: "gpt-6.1-terra" },
+			{ label: "gpt-6-luna (Budget)", value: "gpt-6-luna" },
+			{ label: t("modelCustom"), value: "custom" }
+		];
+
+		const presetModelValues = ["gpt-6.1-terra", "gpt-6-luna"];
+		const savedModel = (this.plugin.settings.openaiModel || DEFAULT_SETTINGS.openaiModel).trim();
+		let isCustomModel = !presetModelValues.includes(savedModel);
+		let currentModelDropdownValue = isCustomModel ? "custom" : savedModel;
+
+		const renderModelControls = () => {
+			modelSetting.clear();
+
+			modelSetting.addDropdown(dropdown => {
+				for (const m of standardModels) {
+					dropdown.addOption(m.value, m.label);
+				}
+				dropdown.setValue(currentModelDropdownValue);
+				dropdown.onChange((value: string) => {
+					if (value === "custom") {
+						isCustomModel = true;
+					} else {
+						isCustomModel = false;
+						this.plugin.settings.openaiModel = value;
+						void this.plugin.saveSettings();
+					}
+					currentModelDropdownValue = value;
+					renderModelControls();
+				});
+			});
+
+			if (isCustomModel) {
+				modelSetting.addText(text => {
+					const currentModel = (this.plugin.settings.openaiModel || "").trim();
+					const initialCustomValue = presetModelValues.includes(currentModel) || currentModel === "custom"
+						? ""
+						: currentModel;
+
+					text
+						.setPlaceholder(t("modelCustomPlaceholder"))
+						.setValue(initialCustomValue)
+						.onChange((value: string) => {
+							const trimmed = value.trim();
+							this.plugin.settings.openaiModel = trimmed || DEFAULT_SETTINGS.openaiModel;
+							void this.plugin.saveSettings();
+						});
+				});
+			}
+		};
+
+		renderModelControls();
 
 		// Summary Max Sentences Setting (1-5 sentences, default 2)
 		new Setting(containerEl)

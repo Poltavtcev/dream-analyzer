@@ -74,7 +74,7 @@ export interface DreamAnalyzerSettings {
 
 export const DEFAULT_SETTINGS: DreamAnalyzerSettings = {
 	openaiApiKey: "",
-	openaiModel: "gpt-5-mini",
+	openaiModel: "gpt-6.1-terra",
 	embeddingModel: "text-embedding-3-small",
 	language: "auto",
 	dreamsFolder: "Dreams",

@@ -29,6 +29,43 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
+// src/types.ts
+var DEFAULT_SETTINGS, ENTITY_TYPES, ENTITY_FOLDER_NAMES;
+var init_types = __esm({
+  "src/types.ts"() {
+    "use strict";
+    DEFAULT_SETTINGS = {
+      openaiApiKey: "",
+      openaiModel: "gpt-6.1-terra",
+      embeddingModel: "text-embedding-3-small",
+      language: "auto",
+      dreamsFolder: "Dreams",
+      templateFilePath: "Templates/Dream Template.md",
+      dateFormat: "YYYY/MM - MMMM/D.MM.YYYY dddd",
+      summaryMaxSentences: 2,
+      similarityThreshold: 0.35,
+      narrativeThreshold: 0.8,
+      dreamSignMaxFrequency: 4,
+      emotionMaxFrequency: 3,
+      similarityLimit: 40,
+      autoUpdateEmbeddings: true
+    };
+    ENTITY_TYPES = [
+      { field: "characters", folder: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456", entity_type: "character" },
+      { field: "places", folder: "\u041C\u0456\u0441\u0446\u044F", entity_type: "place" },
+      { field: "objects", folder: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u0438", entity_type: "object" },
+      { field: "emotions", folder: "\u0415\u043C\u043E\u0446\u0456\u0457", entity_type: "emotion" },
+      { field: "symbols", folder: "\u0421\u0438\u043C\u0432\u043E\u043B\u0438", entity_type: "symbol" },
+      { field: "concepts", folder: "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438", entity_type: "concept" }
+    ];
+    ENTITY_FOLDER_NAMES = {
+      uk: { characters: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456", places: "\u041C\u0456\u0441\u0446\u044F", objects: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u0438", emotions: "\u0415\u043C\u043E\u0446\u0456\u0457", symbols: "\u0421\u0438\u043C\u0432\u043E\u043B\u0438", concepts: "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438" },
+      ru: { characters: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0438", places: "\u041C\u0435\u0441\u0442\u0430", objects: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u044B", emotions: "\u042D\u043C\u043E\u0446\u0438\u0438", symbols: "\u0421\u0438\u043C\u0432\u043E\u043B\u044B", concepts: "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u044B" },
+      en: { characters: "Characters", places: "Places", objects: "Objects", emotions: "Emotions", symbols: "Symbols", concepts: "Concepts" }
+    };
+  }
+});
+
 // src/i18n.ts
 function setLanguage(language) {
   languageOverride = language === "uk" || language === "ru" || language === "en" ? language : "auto";
@@ -140,6 +177,8 @@ var init_i18n = __esm({
         apiKeyPlaceholder: "sk-... \u0430\u0431\u043E \u0456\u043C'\u044F \u0441\u0435\u043A\u0440\u0435\u0442\u0443 \u0437 SecretStorage",
         modelName: "\u041C\u043E\u0434\u0435\u043B\u044C \u0430\u043D\u0430\u043B\u0456\u0437\u0443 \u0441\u043D\u0456\u0432",
         modelDesc: "\u041C\u043E\u0434\u0435\u043B\u044C OpenAI GPT \u0434\u043B\u044F \u0430\u043D\u0430\u043B\u0456\u0437\u0443 \u0442\u0435\u043A\u0441\u0443 \u0441\u043D\u0456\u0432 \u0442\u0430 \u0432\u0438\u043B\u0443\u0447\u0435\u043D\u043D\u044F \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u0435\u0439.",
+        modelCustom: "\u0421\u0432\u043E\u044F \u043C\u043E\u0434\u0435\u043B\u044C (Custom)...",
+        modelCustomPlaceholder: "\u0412\u0432\u0435\u0434\u0456\u0442\u044C \u043D\u0430\u0437\u0432\u0443 \u043C\u043E\u0434\u0435\u043B\u0456 (\u043D\u0430\u043F\u0440. gpt-6.1-terra)",
         embeddingModelName: "\u041C\u043E\u0434\u0435\u043B\u044C \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u0438\u0445 \u0435\u043C\u0431\u0435\u0434\u0456\u043D\u0433\u0456\u0432",
         embeddingModelDesc: "\u041C\u043E\u0434\u0435\u043B\u044C \u0434\u043B\u044F \u0440\u043E\u0437\u0440\u0430\u0445\u0443\u043D\u043A\u0443 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u043E\u0457 \u0441\u0445\u043E\u0436\u043E\u0441\u0442\u0456 \u043C\u0456\u0436 \u0441\u043D\u0430\u043C\u0438 \u0442\u0430 \u0441\u0443\u0442\u043D\u043E\u0441\u0442\u044F\u043C\u0438.",
         sectionFolders: "\u041F\u0430\u043F\u043A\u0438 \u0442\u0430 \u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u0438",
@@ -281,6 +320,8 @@ var init_i18n = __esm({
         apiKeyPlaceholder: "sk-... or secret name from SecretStorage",
         modelName: "Dream Analysis Model",
         modelDesc: "OpenAI GPT model for analyzing dream texts and extracting entities.",
+        modelCustom: "Custom model...",
+        modelCustomPlaceholder: "Enter model name (e.g. gpt-6.1-terra)",
         embeddingModelName: "Vector Embedding Model",
         embeddingModelDesc: "Model for calculating vector similarity between dreams and entities.",
         sectionFolders: "Folders & Structure",
@@ -422,6 +463,8 @@ var init_i18n = __esm({
         apiKeyPlaceholder: "sk-... \u0438\u043B\u0438 \u0438\u043C\u044F \u0441\u0435\u043A\u0440\u0435\u0442\u0430 \u0438\u0437 SecretStorage",
         modelName: "\u041C\u043E\u0434\u0435\u043B\u044C \u0430\u043D\u0430\u043B\u0438\u0437\u0430 \u0441\u043D\u043E\u0432",
         modelDesc: "\u041C\u043E\u0434\u0435\u043B\u044C OpenAI GPT \u0434\u043B\u044F \u0430\u043D\u0430\u043B\u0438\u0437\u0430 \u0442\u0435\u043A\u0441\u0442\u0430 \u0441\u043D\u043E\u0432 \u0438 \u0438\u0437\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u044F \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u0435\u0439.",
+        modelCustom: "\u0421\u0432\u043E\u044F \u043C\u043E\u0434\u0435\u043B\u044C (Custom)...",
+        modelCustomPlaceholder: "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043C\u043E\u0434\u0435\u043B\u0438 (\u043D\u0430\u043F\u0440. gpt-6.1-terra)",
         embeddingModelName: "\u041C\u043E\u0434\u0435\u043B\u044C \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u044B\u0445 \u044D\u043C\u0431\u0435\u0434\u0434\u0438\u043D\u0433\u043E\u0432",
         embeddingModelDesc: "\u041C\u043E\u0434\u0435\u043B\u044C \u0434\u043B\u044F \u0440\u0430\u0441\u0447\u0451\u0442\u0430 \u0432\u0435\u043A\u0442\u043E\u0440\u043D\u043E\u0433\u043E \u0441\u0445\u043E\u0434\u0441\u0442\u0432\u0430 \u043C\u0435\u0436\u0434\u0443 \u0441\u043D\u0430\u043C\u0438 \u0438 \u0441\u0443\u0449\u043D\u043E\u0441\u0442\u044F\u043C\u0438.",
         sectionFolders: "\u041F\u0430\u043F\u043A\u0438 \u0438 \u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u044B",
@@ -601,7 +644,7 @@ async function getBatchEmbeddings(apiKey, model, texts) {
   throw new Error(t("errBatchEmbedding"));
 }
 async function requestChatCompletion(apiKey, model, systemPrompt, userPrompt) {
-  const targetModel = (model || "gpt-5-mini").trim();
+  const targetModel = (model || DEFAULT_SETTINGS.openaiModel).trim();
   const reqBody = {
     model: targetModel,
     messages: [
@@ -636,6 +679,7 @@ var init_api = __esm({
   "src/api.ts"() {
     "use strict";
     import_obsidian2 = require("obsidian");
+    init_types();
     init_i18n();
   }
 });
@@ -647,43 +691,14 @@ __export(main_exports, {
 });
 module.exports = __toCommonJS(main_exports);
 var import_obsidian9 = require("obsidian");
-
-// src/types.ts
-var DEFAULT_SETTINGS = {
-  openaiApiKey: "",
-  openaiModel: "gpt-5-mini",
-  embeddingModel: "text-embedding-3-small",
-  language: "auto",
-  dreamsFolder: "Dreams",
-  templateFilePath: "Templates/Dream Template.md",
-  dateFormat: "YYYY/MM - MMMM/D.MM.YYYY dddd",
-  summaryMaxSentences: 2,
-  similarityThreshold: 0.35,
-  narrativeThreshold: 0.8,
-  dreamSignMaxFrequency: 4,
-  emotionMaxFrequency: 3,
-  similarityLimit: 40,
-  autoUpdateEmbeddings: true
-};
-var ENTITY_TYPES = [
-  { field: "characters", folder: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456", entity_type: "character" },
-  { field: "places", folder: "\u041C\u0456\u0441\u0446\u044F", entity_type: "place" },
-  { field: "objects", folder: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u0438", entity_type: "object" },
-  { field: "emotions", folder: "\u0415\u043C\u043E\u0446\u0456\u0457", entity_type: "emotion" },
-  { field: "symbols", folder: "\u0421\u0438\u043C\u0432\u043E\u043B\u0438", entity_type: "symbol" },
-  { field: "concepts", folder: "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438", entity_type: "concept" }
-];
-var ENTITY_FOLDER_NAMES = {
-  uk: { characters: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456", places: "\u041C\u0456\u0441\u0446\u044F", objects: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u0438", emotions: "\u0415\u043C\u043E\u0446\u0456\u0457", symbols: "\u0421\u0438\u043C\u0432\u043E\u043B\u0438", concepts: "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u0438" },
-  ru: { characters: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0438", places: "\u041C\u0435\u0441\u0442\u0430", objects: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u044B", emotions: "\u042D\u043C\u043E\u0446\u0438\u0438", symbols: "\u0421\u0438\u043C\u0432\u043E\u043B\u044B", concepts: "\u041A\u043E\u043D\u0446\u0435\u043F\u0442\u044B" },
-  en: { characters: "Characters", places: "Places", objects: "Objects", emotions: "Emotions", symbols: "Symbols", concepts: "Concepts" }
-};
+init_types();
 
 // src/settings.ts
 var import_obsidian7 = require("obsidian");
 
 // src/embeddings.ts
 var import_obsidian3 = require("obsidian");
+init_types();
 init_i18n();
 
 // src/text.ts
@@ -1166,6 +1181,7 @@ function formatDreamConnectionsMarkdown(connections) {
 
 // src/dreamCreator.ts
 var import_obsidian4 = require("obsidian");
+init_types();
 init_i18n();
 
 // src/helpers.ts
@@ -1719,6 +1735,7 @@ var FileSuggest = class extends import_obsidian6.AbstractInputSuggest {
 
 // src/settings.ts
 init_i18n();
+init_types();
 var DreamAnalyzerSettingTab = class extends import_obsidian7.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
@@ -1796,10 +1813,48 @@ var DreamAnalyzerSettingTab = class extends import_obsidian7.PluginSettingTab {
         }
       });
     });
-    new import_obsidian7.Setting(containerEl).setName(t("modelName")).setDesc(t("modelDesc")).addDropdown((dropdown) => dropdown.addOption("gpt-5-mini", "GPT-5 Mini (Fast & Smart)").addOption("gpt-4o-mini", "GPT-4o Mini (Default)").addOption("gpt-4o", "GPT-4o (High Accuracy)").setValue(this.plugin.settings.openaiModel || "gpt-5-mini").onChange((value) => {
-      this.plugin.settings.openaiModel = value;
-      void this.plugin.saveSettings();
-    }));
+    const modelSetting = new import_obsidian7.Setting(containerEl).setName(t("modelName")).setDesc(t("modelDesc"));
+    const standardModels = [
+      { label: "gpt-6.1-terra (Default)", value: "gpt-6.1-terra" },
+      { label: "gpt-6-luna (Budget)", value: "gpt-6-luna" },
+      { label: t("modelCustom"), value: "custom" }
+    ];
+    const presetModelValues = ["gpt-6.1-terra", "gpt-6-luna"];
+    const savedModel = (this.plugin.settings.openaiModel || DEFAULT_SETTINGS.openaiModel).trim();
+    let isCustomModel = !presetModelValues.includes(savedModel);
+    let currentModelDropdownValue = isCustomModel ? "custom" : savedModel;
+    const renderModelControls = () => {
+      modelSetting.clear();
+      modelSetting.addDropdown((dropdown) => {
+        for (const m of standardModels) {
+          dropdown.addOption(m.value, m.label);
+        }
+        dropdown.setValue(currentModelDropdownValue);
+        dropdown.onChange((value) => {
+          if (value === "custom") {
+            isCustomModel = true;
+          } else {
+            isCustomModel = false;
+            this.plugin.settings.openaiModel = value;
+            void this.plugin.saveSettings();
+          }
+          currentModelDropdownValue = value;
+          renderModelControls();
+        });
+      });
+      if (isCustomModel) {
+        modelSetting.addText((text) => {
+          const currentModel = (this.plugin.settings.openaiModel || "").trim();
+          const initialCustomValue = presetModelValues.includes(currentModel) || currentModel === "custom" ? "" : currentModel;
+          text.setPlaceholder(t("modelCustomPlaceholder")).setValue(initialCustomValue).onChange((value) => {
+            const trimmed = value.trim();
+            this.plugin.settings.openaiModel = trimmed || DEFAULT_SETTINGS.openaiModel;
+            void this.plugin.saveSettings();
+          });
+        });
+      }
+    };
+    renderModelControls();
     new import_obsidian7.Setting(containerEl).setName(t("summaryMaxName")).setDesc(t("summaryMaxDesc")).addDropdown((dropdown) => {
       for (let i = 1; i <= 5; i++) {
         dropdown.addOption(String(i), `${i}`);
@@ -1983,6 +2038,7 @@ var DreamAnalyzerSettingTab = class extends import_obsidian7.PluginSettingTab {
 
 // src/analyzer.ts
 var import_obsidian8 = require("obsidian");
+init_types();
 init_api();
 init_i18n();
 function getMoment2() {

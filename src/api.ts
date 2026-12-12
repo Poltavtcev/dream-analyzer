@@ -1,5 +1,5 @@
 import { App, requestUrl } from "obsidian";
-import { DreamAnalyzerSettings } from "./types";
+import { DEFAULT_SETTINGS, DreamAnalyzerSettings } from "./types";
 import { t } from "./i18n";
 
 interface OpenAiEmbeddingItem {
@@ -146,7 +146,7 @@ export async function requestChatCompletion(
 	systemPrompt: string,
 	userPrompt: string
 ): Promise<Record<string, unknown>> {
-	const targetModel = (model || "gpt-5-mini").trim();
+	const targetModel = (model || DEFAULT_SETTINGS.openaiModel).trim();
 
 	const reqBody: Record<string, unknown> = {
 		model: targetModel,

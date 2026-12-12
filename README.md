@@ -24,9 +24,9 @@ Automatically analyzes dream entries and generates structured information:
 
 Supports OpenAI models including:
 
-- `gpt-4o-mini`
-- `gpt-4o`
-- `gpt-5-mini`
+- `gpt-6.1-terra` (default)
+- `gpt-6-luna` (budget)
+- Custom OpenAI-compatible model names
 
 ---
 
